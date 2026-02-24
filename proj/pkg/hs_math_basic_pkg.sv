@@ -28,6 +28,7 @@
 // RELEASES:
 // VERSION    AUTHOR        RELEASE DATE  DESCRIPTION
 // 0.1a0      O. Tsusaki    2025/9/13     First Edition
+// 0.1a1      O. Tsusaki    2025/12/3     Add max/min function
 //-------------------------------------------------------------------------
 // PURPOSE: Basic math functions package
 //
@@ -92,6 +93,17 @@ package hs_math_basic_pkg;
         return 2 ** bits;
     endfunction : ceil_to_nxt_pow2
 
+    // Return the maximum value of arguments
+    function automatic int max(int arg_x, int arg_y);
+        if (arg_x > arg_y) return arg_x;
+        else               return arg_y;
+    endfunction : max
+    
+    // Return the minimum value of arguments
+    function automatic int min(int arg_x, int arg_y);
+        if (arg_x < arg_y) return arg_x;
+        else               return arg_y;
+    endfunction : min
 
     // Return the hamming distance of 2 number (<64-bit)
     function automatic int hamming_dist(longint unsigned arg_a, longint unsigned arg_b);

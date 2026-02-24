@@ -1,5 +1,5 @@
 CAPI=2:
-name: hasunosora:math:basic_pkg:0.1a0
+name: hasunosora:math:basic_pkg:0.1a1
 description: Basic math functions package
 
 filesets:
