@@ -28,6 +28,7 @@
 // RELEASES:
 // VERSION    AUTHOR        RELEASE DATE  DESCRIPTION
 // 0.1a0      O. Tsusaki    2025/9/26     First Edition
+// 0.1a1      O. Tsusaki    2026/4/25     Fix the overload detector logic
 //-------------------------------------------------------------------------
 // PURPOSE: Robust clock domain cross synchronizer for pulse signals
 //
@@ -118,7 +119,7 @@ dst_pulse_lvl_dff_inst (
 // Overload detector (only valid when feedback enabled)
 `GENERATE_START
 if (EN_FEEDBACK == BOOL_TRUE) begin : en_fb_ovld_det
-    assign src_dst_lvl_equal       = pulse_lvl_fb_synced_src == pulse_lvl;
+    assign src_dst_lvl_equal       = pulse_valid && (pulse_lvl_fb_synced_src != pulse_lvl);
 end : en_fb_ovld_det
 else begin : no_ovld_det
     assign src_dst_lvl_equal       = 1'b0;
