@@ -1,5 +1,5 @@
 CAPI=2:
-name: hasunosora:dpath:skid_buffer:0.1a0
+name: hasunosora:dpath:skid_buffer:0.2
 description: Handshake pipeline
 
 filesets:
