@@ -1,33 +1,35 @@
 //+FHDR--------------------------------------------------------------------
 // Copyright (C) 2025 Hasunosora IC Design Club
 // MIT License
-// Permission is hereby granted, free of charge, to any person obtaining a 
-// copy of this design and associated documentation files (the “Design”), 
-// to deal in the Design without restriction, including without limitation 
-// the rights to use, copy, modify, merge, publish, distribute, sublicense, 
-// and/or sell copies of the Design, and to permit persons to whom the 
+// Permission is hereby granted, free of charge, to any person obtaining a
+// copy of this design and associated documentation files (the “Design”),
+// to deal in the Design without restriction, including without limitation
+// the rights to use, copy, modify, merge, publish, distribute, sublicense,
+// and/or sell copies of the Design, and to permit persons to whom the
 // Design is furnished to do so, subject to the following conditions:
-// The above copyright notice and this permission notice shall be included 
+// The above copyright notice and this permission notice shall be included
 // in all copies or substantial portions of the Design.
 //
-// THE DESIGN IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, 
-// EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF 
-// MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. 
-// IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, 
-// DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, 
-// TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE 
+// THE DESIGN IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND,
+// EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+// MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+// IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+// DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+// TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 // DESIGN OR THE USE OR OTHER DEALINGS IN THE DESIGN.
 //-------------------------------------------------------------------------
 // FILE NAME: hs_cdc_syncer_gray.sv
 // AUTHOR:    Onodera Tsusaki
 // EMAIL:     apertureelectronic@outlook.com
 //-------------------------------------------------------------------------
-// RELEASE VERSION: 0.1a0
-// VERSION DESCRIPTION: First Edition
+// RELEASE VERSION: 1.0
+// VERSION DESCRIPTION: Stable release edition
 //-------------------------------------------------------------------------
 // RELEASES:
 // VERSION    AUTHOR        RELEASE DATE  DESCRIPTION
-// 0.1a0      O. Tsusaki    2025/9/27     First Edition
+// 0.1a0      O. Tsusaki    2025/09/27    First Edition
+// 1.0        O. Tsusaki    2026/12/07    Stable release edition, add source
+//                                        clock DFF for gray code
 //-------------------------------------------------------------------------
 // PURPOSE: Gray-encoded multi-bit synchronizer
 //   NOTE: It is danguous that use this module to pass non-counter multi-bit
@@ -58,13 +60,16 @@ import hs_ifr_misc_typedefs_pkg::*;
     parameter int WIDTH      = 8
 )
 (
-    input  logic               clk,
-    input  logic               aresetn,
+    input  logic               src_clk,
+    input  logic               src_aresetn,
+    input  logic               dst_clk,
+    input  logic               dst_aresetn,
     input  logic [WIDTH - 1:0] din,
     output logic [WIDTH - 1:0] dout
 );
 
 logic [WIDTH - 1:0] gray;
+logic [WIDTH - 1:0] gray_src_latched;
 logic [WIDTH - 1:0] gray_synced;
 
 hs_arith_binary_gray_cvt #(
@@ -77,18 +82,30 @@ bin2gray_inst
     .dout(gray)
 );
 
+// Update in v1.0, add DFF to latch the gray code by source clock
+hs_unit_dff #(
+    .RESET_VALUE(WIDTH'(0)         ),
+    .DATA_TYPE  (logic[WIDTH - 1:0])
+)
+src_gray_dff_inst 
+(
+    .clk    (src_clk         ),
+    .aresetn(src_aresetn     ),
+    .din    (gray            ),
+    .dout   (gray_src_latched)
+);
+
 hs_cdc_syncer_mb #(
     .SYNC_STAGE(SYNC_STAGE),
     .WIDTH     (WIDTH     )
 )
 cdc_syncer_inst
 (
-    .clk    (clk        ),
-    .aresetn(aresetn    ),
-    .din    (gray       ),
-    .dout   (gray_synced)
+    .clk    (dst_clk         ),
+    .aresetn(dst_aresetn     ),
+    .din    (gray_src_latched),
+    .dout   (gray_synced     )
 );
-
 
 hs_arith_binary_gray_cvt #(
     .REVERSE(BOOL_TRUE),

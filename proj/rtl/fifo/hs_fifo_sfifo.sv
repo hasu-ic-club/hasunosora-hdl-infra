@@ -22,8 +22,23 @@
 // AUTHOR:    Onodera Tsusaki
 // EMAIL:     apertureelectronic@outlook.com
 //-----------------------------------------------------------------------
-// RELEASE VERSION:     0.1a0
-// VERSION DESCRIPTION: Initial version
+// RELEASE VERSION:     1.0
+// VERSION DESCRIPTION: Stable Release Edition
+//-------------------------------------------------------------------------
+// RELEASES:
+// VERSION    AUTHOR        RELEASE DATE  DESCRIPTION
+// 0.1a0      O. Tsusaki    2025/9/26     First Edition
+// 1.0        O. Tsusaki    2026/12/7     Stable Release Edition
+//                                        - Fix the bug on EN_PEEK_MODE = TRUE
+//                                          The FIFO will lost data during 
+//                                          no read handshake but set rpeek to 0
+//                                        - Fix the capacity error when
+//                                          EN_OUTPUT_REG = TRUE and FIFO_DEPTH = 2
+//                                        - Fix the comparison bug for walmost_full
+//                                          when ALMOST_FULL_LVL == 0. This bug cause
+//                                          the walmost_full always low.
+//                                        - Fix un-driven ram_rlast signal when
+//                                          EN_LAST_SIGNAL = FALSE
 //-------------------------------------------------------------------------
 // PURPOSE: Parameterized Synchronous FIFO
 //          This design referenced the design in 
@@ -42,6 +57,9 @@
 // PARAMETER NAME   RANGE        DESCRIPTION                   DEFAULT VALUE
 // DATA_TYPE        type         Type of data in FIFO          logic
 // FIFO_DEPTH       2-16777216   Maximum depth of the FIFO     16
+//                               Note: If EN_OUTPUT_REG, the
+//                               actual FIFO depth is
+//                               FIFO_DEPTH + 1
 // ALMOST_FULL_LVL  0-FIFO_DEPTH Level to show 'almost full'   FIFO_DEPTH
 // ALMOST_EMPTY_LVL 0-FIFO_DEPTH Level to show 'almost empty'  0
 // EN_LAST_SIGNAL   bool_e       If true, user can use 'last'  BOOL_FALSE
@@ -107,6 +125,10 @@ if (2 ** $clog2(FIFO_DEPTH) != FIFO_DEPTH) begin : assert_dep_pwr_2
     initial $fatal(1, "Depth (%0d) is not a power of 2.", FIFO_DEPTH);
 end :assert_dep_pwr_2
 
+if (FIFO_DEPTH < 2) begin : assert_dep_lt_2
+    initial $fatal(1, "Depth (%0d) should not be < 2.", FIFO_DEPTH);
+end : assert_dep_lt_2
+
 if ((EN_LAST_SIGNAL == BOOL_FALSE) && (EN_PACKET_MODE == BOOL_TRUE)) begin : assert_pkt_mode_last
     initial $fatal(1, "Must enable last signal for Packet Mode.");
 end : assert_pkt_mode_last
@@ -114,7 +136,6 @@ end : assert_pkt_mode_last
 if ((EN_DROP_PACKET == BOOL_TRUE) && (EN_PACKET_MODE == BOOL_FALSE)) begin : assert_drop_pkt_mode
     initial $fatal(1, "Must enable packet mode for enable Drop Packet.");
 end : assert_drop_pkt_mode
-
 
 if ((EN_PEEK_MODE == BOOL_TRUE) && (EN_PACKET_MODE == BOOL_FALSE)) begin : assert_peek_pkt_mode
     initial $fatal(1, "Must enable packet mode for enable Peek Mode.");
@@ -126,7 +147,7 @@ if ((EN_PEEK_MODE == BOOL_TRUE) && (EN_OUTPUT_REG == BOOL_TRUE)) begin : assert_
 end : assert_peek_no_out_reg
 `GENERATE_END
 
-localparam  int MEM_ACT_DEPTH              = FIFO_DEPTH - ((EN_OUTPUT_REG == BOOL_TRUE) ? 1 : 0);
+localparam  int MEM_ACT_DEPTH              = FIFO_DEPTH;
 localparam  int MEM_ADDR_WIDTH             = $clog2(MEM_ACT_DEPTH);
 localparam  int MEM_ADDR_EXTEND            = MEM_ADDR_WIDTH + 1;
 
@@ -225,8 +246,11 @@ assign ram_read_handshake         = ram_rvalid && ram_rready;
 if (ALMOST_FULL_LVL == FIFO_DEPTH) begin : alm_f_eq_depth
     assign walmost_full           = !wready_int;
 end : alm_f_eq_depth
+else if (ALMOST_FULL_LVL == 0) begin : alm_f_eq_0
+    assign walmost_full           = '1;
+end : alm_f_eq_0
 else begin : alm_f_lt_depth
-    assign walmost_full           = (fifo_level > (ALMOST_FULL_LVL - 1));
+    assign walmost_full           = (fifo_level >= ALMOST_FULL_LVL);
 end : alm_f_lt_depth
 `GENERATE_END
 
@@ -401,11 +425,13 @@ if (EN_PEEK_MODE == BOOL_TRUE) begin : gen_raddr_peek
         .RESET_VALUE(fifo_addr_t'(0))
     ) read_addr_dff_inst
     (
-        .clk    (clk           ),
-        .aresetn(aresetn       ),
-        .ce     (!rpeek        ),
-        .din    (read_addr_next),
-        .dout   (read_addr     )
+        .clk    (clk                        ),
+        .aresetn(aresetn                    ),
+        // Fix in v1.0, the data will lost if rready = 0 and rpeek = 0
+        // before we fixed using ram_read_handshake to gate the read_addr
+        .ce     (!rpeek & ram_read_handshake),
+        .din    (read_addr_next             ),
+        .dout   (read_addr                  )
     );
 end : gen_raddr_peek
 else begin : gen_raddr_norm
@@ -610,6 +636,9 @@ else begin : mem_wo_last
         .rdata(ram_rdata),
         .ren  (1'b1     )
     );
+    
+    // Fix in v1.0, ram_rlast should be driven by const
+    assign ram_rlast              = 1'b0;
 end : mem_wo_last
 `GENERATE_END
 
@@ -618,10 +647,11 @@ end : mem_wo_last
 // the output register is enabled
 hs_dpath_skid_buffer
 #(
-    .DATA_TYPE      (DATA_TYPE     ),
-    .FULL_THROUGHPUT(BOOL_TRUE     ),
-    .CTRL_PIPE      (BOOL_FALSE    ),
-    .DATA_PIPE      (EN_OUTPUT_REG )
+    .DATA_TYPE      (DATA_TYPE    ),
+    .FULL_THROUGHPUT(BOOL_TRUE    ),
+    .CTRL_PIPE      (BOOL_FALSE   ),
+    .DATA_PIPE      (EN_OUTPUT_REG),
+    .STROBE_UNIT    (1            )
 ) skid_buffer_inst
 (
     .clk       (clk       ),

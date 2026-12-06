@@ -1,21 +1,32 @@
 CAPI=2:
-name: hasunosora:cdc:syncer_gray:0.1a0
+name: hasunosora:cdc:syncer_gray:1.0
 description: Gray-encoded multi-bit synchronizer
 
 filesets:
   rtl:
     depend:
       - ">=hasunosora:infra:include:0.1a0"
+      - ">=hasunosora:unit:dff:0.1a0"
       - ">=hasunosora:arith:binary_gray_cvt:0.1a0"
       - ">=hasunosora:cdc:syncer_mb:0.1a0"
     files:
       - rtl/cdc/hs_cdc_syncer_gray.sv
     file_type: systemVerilogSource
+  xdc:
+    files:
+      - constraint/xilinx/cdc/hs_cdc_syncer_gray.xdc
+    file_type: xdc
+  xtcl:
+    files:
+      - script/xilinx/cdc/hs_cdc_syncer_gray_xilinx.tcl
+    file_type: tclSource
 
 targets:
   default: &default
     filesets:
       - rtl
+      - "tool_vivado ? (xdc)"
+      - "tool_vivado ? (xtcl)"
   synth:
     <<: *default
     default_tool: vivado

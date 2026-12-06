@@ -1,5 +1,5 @@
 CAPI=2:
-name: hasunosora:fifo:sfifo:0.1a0
+name: hasunosora:fifo:sfifo:1.0
 description: Parameterized Synchronous FIFO
 
 filesets:

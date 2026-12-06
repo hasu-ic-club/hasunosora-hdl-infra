@@ -8,7 +8,7 @@ filesets:
       - ">=hasunosora:infra:include:0.1a0"
       - ">=hasunosora:cdc:syncer:0.1a0"
     files:
-      - "hs_cdc_syncer_mb.sv"
+      - "rtl/cdc/hs_cdc_syncer_mb.sv"
     file_type: systemVerilogSource
 
 targets:

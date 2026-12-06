@@ -1,5 +1,5 @@
 CAPI=2:
-name: hasunosora:fifo:afifo:0.1a0
+name: hasunosora:fifo:afifo:1.0
 description: Parameterized Asynchronous FIFO
 
 filesets:
@@ -11,11 +11,19 @@ filesets:
       - ">=hasunosora:unit:dff:0.1a0"
       - ">=hasunosora:unit:dff_ce:0.1a0"
       - ">=hasunosora:dpath:sfr:0.1a0"
-      - ">=hasunosora:cdc:cdc_syncer_gray:0.1a0"
+      - ">=hasunosora:cdc:syncer_gray:1.0"
       - ">=hasunosora:mem:sdpram_dc:0.1a0"
     files:
       - rtl/fifo/hs_fifo_afifo.sv
     file_type: systemVerilogSource
+  xdc:
+    files:
+      - constraint/xilinx/fifo/hs_fifo_afifo.xdc
+    file_type: xdc
+  xtcl:
+    files:
+      - script/xilinx/fifo/hs_fifo_afifo_xilinx.tcl
+    file_type: tclSource
   pkg:
     depend:
       - ">=hasunosora:infra:typedefs_pkg:0.1a0"
@@ -63,6 +71,8 @@ targets:
   default: &default
     filesets:
       - rtl
+      - "tool_vivado ? (xdc)"
+      - "tool_vivado ? (xtcl)"
   sim:
     <<: *default
     description: Verification of this IP

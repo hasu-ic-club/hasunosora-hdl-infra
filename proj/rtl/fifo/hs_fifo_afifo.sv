@@ -1,41 +1,55 @@
 //+FHDR--------------------------------------------------------------------
 // Copyright (C) 2025 Hasunosora IC Design Club
 // MIT License
-// Permission is hereby granted, free of charge, to any person obtaining a 
-// copy of this design and associated documentation files (the “Design”), 
-// to deal in the Design without restriction, including without limitation 
-// the rights to use, copy, modify, merge, publish, distribute, sublicense, 
-// and/or sell copies of the Design, and to permit persons to whom the 
+// Permission is hereby granted, free of charge, to any person obtaining a
+// copy of this design and associated documentation files (the “Design”),
+// to deal in the Design without restriction, including without limitation
+// the rights to use, copy, modify, merge, publish, distribute, sublicense,
+// and/or sell copies of the Design, and to permit persons to whom the
 // Design is furnished to do so, subject to the following conditions:
-// The above copyright notice and this permission notice shall be included 
+// The above copyright notice and this permission notice shall be included
 // in all copies or substantial portions of the Design.
 //
-// THE DESIGN IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, 
-// EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF 
-// MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. 
-// IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, 
-// DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, 
-// TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE 
+// THE DESIGN IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND,
+// EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+// MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+// IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+// DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+// TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 // DESIGN OR THE USE OR OTHER DEALINGS IN THE DESIGN.
 //-------------------------------------------------------------------------
 // FILE NAME: hs_fifo_afifo.sv
 // AUTHOR:    Onodera Tsusaki
 // EMAIL:     apertureelectronic@outlook.com
 //-------------------------------------------------------------------------
-// RELEASE VERSION: 0.1a0
-// VERSION DESCRIPTION: First Edition
+// RELEASE VERSION: 1.0
+// VERSION DESCRIPTION: Stable Release Edition
 //-------------------------------------------------------------------------
 // RELEASES:
 // VERSION    AUTHOR        RELEASE DATE  DESCRIPTION
 // 0.1a0      O. Tsusaki    2025/9/26     First Edition
+// 1.0        O. Tsusaki    2026/12/7     Stable Release Edition
+//                                        - Fix CDC Gray glitch bug by use new
+//                                          version of Gray synchronizer
+//                                        - Fix the capacity error when
+//                                          EN_OUTPUT_REG = TRUE and FIFO_DEPTH = 2
+//                                        - Fix the comparison bug for walmost_full
+//                                          when ALMOST_FULL_LVL == 0. This bug cause
+//                                          the walmost_full always low.
+//                                        - Fix the bug of wlevel and walmost_full
+//                                          signal. These signal lags by 1 cycle of
+//                                          src_clk because it referenced write_addr.
+//                                          We use write_addr_next to replace it.
+//                                        - Fix un-driven ram_rlast signal when
+//                                          EN_LAST_SIGNAL = FALSE
 //-------------------------------------------------------------------------
 // PURPOSE: Parameterized Asynchronous FIFO
-//          This design referenced the design in 
-//                https://github.com/hdl-modules/hdl-modules. 
-//          I translated the VHDL to SystemVerilog and modify some comments 
-//          and design implementations. I respect and must thank contributors 
-//          of hdl-modules, who provides so beautiful and reliable design in VHDL, 
-//          that I can learn many things from it. 
+//          This design referenced the design in
+//                https://github.com/hdl-modules/hdl-modules.
+//          I translated the VHDL to SystemVerilog and modify some comments
+//          and design implementations. I respect and must thank contributors
+//          of hdl-modules, who provides so beautiful and reliable design in VHDL,
+//          that I can learn many things from it.
 //-------------------------------------------------------------------------
 // PARAMETERS:
 // PARAMETER NAME      RANGE          DESCRIPTION                   DEFAULT VALUE
@@ -43,6 +57,9 @@
 // SYNC_STAGE          2-32           Series stage count of the     2
 //                                    synchronizer
 // FIFO_DEPTH          2-16777216     Maximum depth of the FIFO     16
+//                                    Note: If EN_OUTPUT_REG, the
+//                                    actual FIFO depth is
+//                                    FIFO_DEPTH + 1
 // ALMOST_FULL_LVL     0-FIFO_DEPTH   Level to show 'almost full'   FIFO_DEPTH
 // ALMOST_EMPTY_LVL    0-FIFO_DEPTH   Level to show 'almost empty'  0
 // EN_LAST_SIGNAL      bool_e         If true, user can use 'last'  BOOL_FALSE
@@ -52,9 +69,6 @@
 //                                    packet is available in FIFO
 // EN_DROP_PACKET      bool_e         If true, user can use 'wdrop' BOOL_FALSE
 //                                    port
-// EN_PEEK_MODE        bool_e         If true, use can read words
-//                                    w/o popping from FIFO by use  BOOL_FALSE
-//                                    the 'rpeek' port
 // EN_OUTPUT_REG       bool_e         Use an extra output register  BOOL_FALSE
 //-FHDR--------------------------------------------------------------------
 
@@ -110,6 +124,14 @@ if (2 ** $clog2(FIFO_DEPTH) != FIFO_DEPTH) begin : assert_dep_pwr_2
     initial $fatal(1, "Depth (%0d) is not a power of 2.", FIFO_DEPTH);
 end :assert_dep_pwr_2
 
+if (FIFO_DEPTH < 2) begin : assert_dep_lt_2
+    initial $fatal(1, "Depth (%0d) should not be < 2.", FIFO_DEPTH);
+end : assert_dep_lt_2
+
+if (SYNC_STAGE < 2) begin : assert_sync_stage_lt_2
+    initial $fatal(1, "Sync stage (%0d) should not be < 2 for a stable asynchronous path.", SYNC_STAGE);
+end : assert_sync_stage_lt_2
+
 if ((EN_LAST_SIGNAL == BOOL_FALSE) && (EN_PACKET_MODE == BOOL_TRUE)) begin : assert_pkt_mode_last
     initial $fatal(1, "Must enable last signal for Packet Mode.");
 end : assert_pkt_mode_last
@@ -119,12 +141,12 @@ if ((EN_DROP_PACKET == BOOL_TRUE) && (EN_PACKET_MODE == BOOL_FALSE)) begin : ass
 end : assert_drop_pkt_mode
 
 if ((EN_PACKET_MODE == BOOL_TRUE) && (ALMOST_EMPTY_LVL != 0)) begin : assert_no_alm_supp_pkt_mode
-    initial $fatal(1, "The setting of Almost Empty Level is not supported when enable Packet Mode." +
-            "Also, the Read Level signal is not supported under this mode too.");
+    initial $fatal(1, {"The setting of Almost Empty Level is not supported when enable Packet Mode. ",
+            "Also, the Read Level signal is not supported under this mode too."});
 end : assert_no_alm_supp_pkt_mode
 `GENERATE_END
 
-localparam  int MEM_ACT_DEPTH                  = FIFO_DEPTH - ((EN_OUTPUT_REG == hs_ifr_misc_typedefs_pkg::BOOL_TRUE) ? 1 : 0);
+localparam  int MEM_ACT_DEPTH                  = FIFO_DEPTH;
 localparam  int MEM_ADDR_WIDTH                 = $clog2(MEM_ACT_DEPTH);
 localparam  int MEM_ADDR_EXTEND                = MEM_ADDR_WIDTH + 1;
 
@@ -228,8 +250,11 @@ assign ram_read_handshake      = ram_rvalid && ram_rready;
 if (ALMOST_FULL_LVL == FIFO_DEPTH) begin : alm_f_eq_depth
     assign walmost_full           = !wready_int;
 end : alm_f_eq_depth
+else if (ALMOST_FULL_LVL == 0) begin : alm_f_eq_0
+    assign walmost_full           = '1;
+end : alm_f_eq_0
 else begin : alm_f_lt_depth
-    assign walmost_full           = (fifo_wlevel > (ALMOST_FULL_LVL - 1));
+    assign walmost_full           = (fifo_wlevel >= ALMOST_FULL_LVL);
 end : alm_f_lt_depth
 `GENERATE_END
 
@@ -254,7 +279,8 @@ end : no_drop_sig
 
 // Write side FIFO level
 assign wlevel                  = fifo_wlevel;
-assign wr_rd_addr_sync_diff    = write_addr - read_addr_resync;
+// Fixed in v1.0, wlevel and walmost_full lags by 1 cycle of src_clk
+assign wr_rd_addr_sync_diff    = write_addr_next - read_addr_resync;
 
 `GENERATE_START
 if (EN_OUTPUT_REG == BOOL_TRUE) begin : en_outff_wrlvl
@@ -536,10 +562,12 @@ hs_cdc_syncer_gray #(
 )
 read_addr_cdc
 (
-    .clk    (src_clk         ),
-    .aresetn(src_aresetn     ),
-    .din    (read_addr_next  ),
-    .dout   (read_addr_resync)
+    .src_clk    (dst_clk         ),
+    .src_aresetn(dst_aresetn     ),
+    .dst_clk    (src_clk         ),
+    .dst_aresetn(src_aresetn     ),
+    .din        (read_addr_next  ),
+    .dout       (read_addr_resync)
 );
 
 `GENERATE_START
@@ -550,10 +578,13 @@ if (EN_PACKET_MODE == BOOL_FALSE) begin : en_cdc_addr_wr
     )
     write_addr_cdc
     (
-        .clk    (dst_clk          ),
-        .aresetn(dst_aresetn      ),
-        .din    (write_addr       ),
-        .dout   (write_addr_resync)
+        .src_clk    (src_clk          ),
+        .src_aresetn(src_aresetn      ),
+        .dst_clk    (dst_clk          ),
+        .dst_aresetn(dst_aresetn      ),
+        // Fixed in v1.0, use commited write address for CDC
+        .din        (write_addr_next  ),
+        .dout       (write_addr_resync)
     );
 
     assign num_pkt_written_resync = '0;
@@ -568,10 +599,13 @@ else begin : en_cdc_num_pkt_wr
     )
     num_pkt_written_cdc
     (
-        .clk    (dst_clk               ),
-        .aresetn(dst_aresetn           ),
-        .din    (num_pkt_written       ),
-        .dout   (num_pkt_written_resync)
+        .src_clk    (src_clk               ),
+        .src_aresetn(src_aresetn           ),
+        .dst_clk    (dst_clk               ),
+        .dst_aresetn(dst_aresetn           ),
+        // Fixed in v1.0, use commited written packet number for CDC
+        .din        (num_pkt_written_next  ),
+        .dout       (num_pkt_written_resync)
     );
 
     assign write_addr_resync      = '0;
@@ -626,6 +660,9 @@ else begin : mem_wo_last
         .ren  (1'b1     ),
         .rdata(ram_rdata)
     );
+
+    // Fix in v1.0, ram_rlast should be driven by const
+    assign ram_rlast           = 1'b0;
 end : mem_wo_last
 `GENERATE_END
 
@@ -637,7 +674,8 @@ hs_dpath_skid_buffer
     .DATA_TYPE      (DATA_TYPE    ),
     .FULL_THROUGHPUT(BOOL_TRUE    ),
     .CTRL_PIPE      (BOOL_FALSE   ),
-    .DATA_PIPE      (EN_OUTPUT_REG)
+    .DATA_PIPE      (EN_OUTPUT_REG),
+    .STROBE_UNIT    (1            )
 ) skid_buffer_inst
 (
     .clk       (dst_clk    ),
