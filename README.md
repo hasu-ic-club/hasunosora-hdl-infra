@@ -51,6 +51,8 @@ To get the full list of components available in this repository, please run the 
 fusesoc --cores-root=proj core list
 ```
 
+You can also see the list of all components available in [COMPONENTS.md](COMPONENTS.md).
+
 ## Macros
 ### `DEFAULT_NETTYPE`
 All RTL designs in this repository using following declaration at the beginning of each file:
