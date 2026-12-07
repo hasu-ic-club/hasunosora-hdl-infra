@@ -22,12 +22,15 @@
 // AUTHOR:    Onodera Tsusaki
 // EMAIL:     apertureelectronic@outlook.com
 //-----------------------------------------------------------------------
-// RELEASE VERSION:     0.1a0
-// VERSION DESCRIPTION: Initial version
+// RELEASE VERSION:     1.0
+// VERSION DESCRIPTION: Stable Release Edition
 //-----------------------------------------------------------------------
 // RELEASES:
 // VERSION    AUTHOR        RELEASE DATE  DESCRIPTION
 // 0.1a0      O. Tsusaki    2025/09       Initial version
+// 1.0        O. Tsusaki    2026/12/07    Stable Release Edition
+//                                        - Add ASYNC_REG_HINT on synchronizer DFFs
+//                                        - Add Xilinx XDC/TCL constraints
 //-----------------------------------------------------------------------
 // PURPOSE:
 //  Synchronized Asynchronous Reset (Asynchronous Reset w/ Synchronized Release)
@@ -53,8 +56,8 @@ module hs_unit_sync_areset
     output logic synced_aresetn
 );
 
-logic prepare_dff;
-logic output_dff;
+`ASYNC_REG_HINT logic prepare_dff;
+`ASYNC_REG_HINT logic output_dff;
 
 always_ff @(posedge clk, negedge aresetn) begin : reset_gen
     if (!aresetn) begin

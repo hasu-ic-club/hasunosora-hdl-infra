@@ -1,5 +1,5 @@
 CAPI=2:
-name: hasunosora:arith:multi_in_uminimize:0.1a0
+name: hasunosora:arith:multi_in_uminimize:1.0
 description: Get the value and index of minimum (unsigned) item from multiple inputs
 
 filesets:
@@ -7,6 +7,7 @@ filesets:
     depend:
       - ">=hasunosora:infra:include:0.1a0"
       - ">=hasunosora:infra:typedefs_pkg:0.1a0"
+      - ">=hasunosora:arith:dual_in_uminimize:0.1a0"
     files:
       - rtl/arithmetic/hs_arith_multi_in_uminimize.sv
     file_type: systemVerilogSource

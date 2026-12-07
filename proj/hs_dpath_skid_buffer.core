@@ -1,11 +1,12 @@
 CAPI=2:
-name: hasunosora:dpath:skid_buffer:0.2
+name: hasunosora:dpath:skid_buffer:1.0
 description: Handshake pipeline
 
 filesets:
   rtl:
     depend:
       - ">=hasunosora:infra:include:0.1a0"
+      - ">=hasunosora:infra:typedefs_pkg:0.1a0"
     files:
       - rtl/datapath/hs_dpath_skid_buffer.sv
     file_type: systemVerilogSource

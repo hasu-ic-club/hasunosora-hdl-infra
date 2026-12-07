@@ -22,12 +22,22 @@
 // AUTHOR:    Onodera Tsusaki
 // EMAIL:     apertureelectronic@outlook.com
 //-------------------------------------------------------------------------
-// RELEASE VERSION: 0.1a0
-// VERSION DESCRIPTION: First Edition
+// RELEASE VERSION: 1.0
+// VERSION DESCRIPTION: New stable release
 //-------------------------------------------------------------------------
 // RELEASES:
 // VERSION    AUTHOR        RELEASE DATE  DESCRIPTION
 // 0.1a0      O. Tsusaki    2025/10/2     First Edition
+// 1.0        O. Tsusaki    2026/12/7     New stable release
+//                                        - Fix the default value of POISON_WIDTH.
+//                                          For standard, the POISION_WIDTH should be bits
+//                                          of 64-bit group of DATA_WIDTH.
+//                                        - Fix the width of ARTRACE signal.
+//                                        - Fix the width of RUSER by AXI5 standard.
+//                                        - Allow AWUSER/ARUSER use different width with
+//                                          WUSER/BUSER by setting USER_REQ_WIDTH
+//                                        - Add AWUSER signal.
+//                                        - Fix wrong port width when BRESP_WIDTH = 0.
 //-------------------------------------------------------------------------
 // PURPOSE: Wire to standard ARM AMBA AXI5-Lite interface slave adapter
 //
@@ -40,10 +50,14 @@
 // DATA_WIDTH          1~16777216  Data width                  32
 // USER_DATA_WIDTH     1~16777216  User field width in data    1
 // USER_RESP_WIDTH     1~16777216  User field width in resp.   1
+// USER_REQ_WIDTH      1~16777216  User field width in addr.   1
+//                                 request
 // SUBSYSID_WIDTH      1~8         Subsystem ID width          1
 // BRESP_WIDTH         0,2,3       Write response msg. width   2
 // RRESP_WIDTH         0,2,3       Read response msg. width    2
 //-FHDR--------------------------------------------------------------------
+
+`include "hs_ifr_global.svh"
 
 // Wire to standard ARM AMBA AXI5-Lite interface slave adapter
 module hs_bus_amba_axilite_w2sif
@@ -52,13 +66,15 @@ module hs_bus_amba_axilite_w2sif
     parameter int ID_R_WIDTH      = 1,
     parameter int ADDR_WIDTH      = 32,
     parameter int DATA_WIDTH      = 32,
-    parameter int STRB_WIDTH      = DATA_WIDTH / 8,
+    parameter int STRB_WIDTH      = (DATA_WIDTH + 7) / 8,
     parameter int USER_DATA_WIDTH = 1,
     parameter int USER_RESP_WIDTH = 1,
-    parameter int POISON_WIDTH    = int'($ceil(DATA_WIDTH / 8.0)),
+    parameter int USER_REQ_WIDTH  = 1,
+    parameter int POISON_WIDTH    = (DATA_WIDTH + 63) / 64,
     parameter int SUBSYSID_WIDTH  = 3,
     parameter int BRESP_WIDTH     = 2,
-    parameter int RRESP_WIDTH     = 2
+    parameter int RRESP_WIDTH     = 2,
+    `LP_MODULE int RUSER_WIDTH    = USER_DATA_WIDTH + USER_RESP_WIDTH
 )
 (
     // Write request channel
@@ -71,6 +87,7 @@ module hs_bus_amba_axilite_w2sif
     output                         logic                          m_axilite_awtrace,
     output                         logic [SUBSYSID_WIDTH - 1:0]   m_axilite_awsubsysid,
     output                         logic                          m_axilite_awidunq,
+    output                         logic [USER_REQ_WIDTH - 1:0]   m_axilite_awuser,
 
     // Write data channel
     output                         logic                          m_axilite_wvalid,
@@ -97,8 +114,8 @@ module hs_bus_amba_axilite_w2sif
     output                         logic [ADDR_WIDTH - 1:0]       m_axilite_araddr,
     output                         logic [2:0]                    m_axilite_arsize,
     output                         logic [2:0]                    m_axilite_arprot,
-    output                         logic [USER_DATA_WIDTH - 1:0]  m_axilite_aruser,
-    output                         logic [POISON_WIDTH - 1:0]     m_axilite_artrace,
+    output                         logic [USER_REQ_WIDTH - 1:0]   m_axilite_aruser,
+    output                         logic                          m_axilite_artrace,
     output                         logic [SUBSYSID_WIDTH - 1:0]   m_axilite_arsubsysid,
     output                         logic                          m_axilite_aridunq,
 
@@ -109,12 +126,12 @@ module hs_bus_amba_axilite_w2sif
     input                          logic                          m_axilite_ridunq,
     input                          logic [DATA_WIDTH - 1:0]       m_axilite_rdata,
     input                          logic [RRESP_WIDTH - 1:0]      m_axilite_rresp,
-    input                          logic [USER_RESP_WIDTH - 1:0]  m_axilite_ruser,
+    input                          logic [RUSER_WIDTH - 1:0]      m_axilite_ruser,
     input                          logic [POISON_WIDTH - 1:0]     m_axilite_rpoison,
     input                          logic                          m_axilite_rtrace,
 
     // Interface
-    hs_bus_amba_axilite_if.slave                                s_axilite_if
+    hs_bus_amba_axilite_if.slave                                  s_axilite_if
 );
 
 always_comb begin : axilite_forward
@@ -128,6 +145,7 @@ always_comb begin : axilite_forward
     m_axilite_awtrace    = s_axilite_if.awtrace;
     m_axilite_awsubsysid = s_axilite_if.awsubsysid;
     m_axilite_awidunq    = s_axilite_if.awidunq;
+    m_axilite_awuser     = s_axilite_if.awuser;
 
     // Write data channel
     m_axilite_wvalid     = s_axilite_if.wvalid;

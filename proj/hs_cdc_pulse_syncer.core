@@ -1,5 +1,5 @@
 CAPI=2:
-name: hasunosora:cdc:pulse_syncer:0.1a1
+name: hasunosora:cdc:pulse_syncer:1.0
 description: Robust clock domain cross synchronizer for pulse signals
 
 filesets:

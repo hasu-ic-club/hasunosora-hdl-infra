@@ -1,5 +1,5 @@
 CAPI=2:
-name: hasunosora:mem:sdpram_2clk:0.1a0
+name: hasunosora:mem:sdpram_2clk:1.0
 description: Dual Clock Simple dual-port RAM (1W/1R) w/ Latency = 1
 
 filesets:

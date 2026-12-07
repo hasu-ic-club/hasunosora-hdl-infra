@@ -22,12 +22,17 @@
 // AUTHOR:    Onodera Tsusaki
 // EMAIL:     apertureelectronic@outlook.com
 //-------------------------------------------------------------------------
-// RELEASE VERSION: 0.1a0
-// VERSION DESCRIPTION: First Edition
+// RELEASE VERSION: 1.0
+// VERSION DESCRIPTION: Stable Release Edition
 //-------------------------------------------------------------------------
 // RELEASES:
 // VERSION    AUTHOR        RELEASE DATE  DESCRIPTION
 // 0.1a0      O. Tsusaki    2025/9/9      First Edition
+// 1.0        O. Tsusaki    2026/12/7     Stable Release Edition
+//                                        - Fix data lost problem, X problem 
+//                                          when INPUT_NUM is not a power of 2
+//                                        - Fix the width estimation overflow
+//                                          when data width >= 32-bit
 //-------------------------------------------------------------------------
 // PURPOSE: Multiple input unsigned adder
 //
@@ -47,9 +52,7 @@ module hs_arith_multi_in_uadder
 #(
     parameter  int DATA_WIDTH     = 1,
     parameter  int INPUT_NUM      = 16,
-    `LP_MODULE int EACH_INPUT_MAX = (2 ** (DATA_WIDTH) - 1),
-    `LP_MODULE int OUTPUT_MAX     = INPUT_NUM * EACH_INPUT_MAX,
-    `LP_MODULE int OUTPUT_WIDTH   = $clog2(OUTPUT_MAX + 1)
+    `LP_MODULE int OUTPUT_WIDTH   = DATA_WIDTH + $clog2(INPUT_NUM)
 )
 (
     input  logic [DATA_WIDTH - 1:0]   din  [INPUT_NUM],
@@ -58,19 +61,25 @@ module hs_arith_multi_in_uadder
 
 
 localparam int                      ADD2_LEVEL                              = $clog2(INPUT_NUM);
+localparam int                      INPUT_NUM_UPCEIL                        = 2 ** ADD2_LEVEL;
 
 genvar                              lvl, index;
 
-logic          [OUTPUT_WIDTH - 1:0] add2_result [ADD2_LEVEL + 1][INPUT_NUM];
+logic          [OUTPUT_WIDTH - 1:0] add2_result [ADD2_LEVEL + 1][INPUT_NUM_UPCEIL];
 
 `GENERATE_START
-for (index = 0; index < INPUT_NUM; index++) begin : adder_inputs
-    assign add2_result[0][index] = OUTPUT_WIDTH'(din[index]);
+for (index = 0; index < INPUT_NUM_UPCEIL; index++) begin : adder_inputs
+    if (index < INPUT_NUM) begin : adder_input_in_range
+        assign add2_result[0][index] = OUTPUT_WIDTH'(din[index]);
+    end : adder_input_in_range
+    else begin : adder_input_padding
+        assign add2_result[0][index] = 'd0;
+    end : adder_input_padding
 end : adder_inputs
 
 for (lvl = 0; lvl < ADD2_LEVEL; lvl++) begin : adder_levels
-    for (index = 0; index < INPUT_NUM / (2 ** (lvl + 1)); index++) begin : adder_level
-        assign add2_result[lvl + 1][index] = add2_result[lvl][index] + add2_result[lvl][index + INPUT_NUM / (2 ** (lvl + 1))];
+    for (index = 0; index < INPUT_NUM_UPCEIL / (2 ** (lvl + 1)); index++) begin : adder_level
+        assign add2_result[lvl + 1][index] = add2_result[lvl][index] + add2_result[lvl][index + INPUT_NUM_UPCEIL / (2 ** (lvl + 1))];
     end : adder_level
 end : adder_levels
 `GENERATE_END

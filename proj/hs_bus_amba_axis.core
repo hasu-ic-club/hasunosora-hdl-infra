@@ -1,5 +1,5 @@
 CAPI=2:
-name: hasunosora:bus:amba_axis:0.1a0
+name: hasunosora:bus:amba_axis:1.0
 description: Standard ARM AMBA AXI4-Stream Interface
 
 filesets:

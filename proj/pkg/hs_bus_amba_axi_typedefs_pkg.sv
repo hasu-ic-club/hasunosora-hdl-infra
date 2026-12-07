@@ -22,12 +22,14 @@
 // AUTHOR:    Onodera Tsusaki
 // EMAIL:     apertureelectronic@outlook.com
 //-------------------------------------------------------------------------
-// RELEASE VERSION: 0.1a0
-// VERSION DESCRIPTION: First Edition
+// RELEASE VERSION: 1.0
+// VERSION DESCRIPTION: Stable Release Edition
 //-------------------------------------------------------------------------
 // RELEASES:
 // VERSION    AUTHOR        RELEASE DATE  DESCRIPTION
 // 0.1a0      O. Tsusaki    2025/10/16    First Edition
+// 1.0        O. Tsusaki    2026/12/7     Stable Release Edition
+//                                        - Fix some typo error
 //-----------------------------------------------------------------------
 // PURPOSE:
 //  Package for type definitions of ARM AMBA AXI interfaces
@@ -124,7 +126,7 @@ package hs_bus_amba_axi_typedefs_pkg;
 
     typedef enum logic[1:0]
     {
-        AWTAGOP_INVLAID  = 2'b00,
+        AWTAGOP_INVALID  = 2'b00,
         AWTAGOP_TRANSFER = 2'b01,
         AWTAGOP_UPDATE   = 2'b10,
         AWTAGOP_MATCH    = 2'b11
@@ -132,7 +134,7 @@ package hs_bus_amba_axi_typedefs_pkg;
 
     typedef enum logic[1:0]
     {
-        ARTAGOP_INVLAID  = 2'b00,
+        ARTAGOP_INVALID  = 2'b00,
         ARTAGOP_TRANSFER = 2'b01,
         ARTAGOP_RESERVED = 2'b10,
         ARTAGOP_FETCH    = 2'b11

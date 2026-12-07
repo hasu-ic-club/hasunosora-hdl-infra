@@ -1,5 +1,5 @@
 CAPI=2:
-name: hasunosora:mem:spram:0.1a0
+name: hasunosora:mem:spram:1.0
 description: Single-port RAM (1WR) w/ Latency = 1
 
 filesets:

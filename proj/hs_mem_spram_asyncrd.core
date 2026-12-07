@@ -1,5 +1,5 @@
 CAPI=2:
-name: hasunosora:mem:spram_asyncrd:0.1a0
+name: hasunosora:mem:spram_asyncrd:1.0
 description: Single-port RAM (1WR) w/ Latency = 0 (Asynchronous Read)
 
 filesets:

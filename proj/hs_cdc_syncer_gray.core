@@ -5,6 +5,7 @@ description: Gray-encoded multi-bit synchronizer
 filesets:
   rtl:
     depend:
+      - ">=hasunosora:infra:typedefs_pkg:0.1a0"
       - ">=hasunosora:infra:include:0.1a0"
       - ">=hasunosora:unit:dff:0.1a0"
       - ">=hasunosora:arith:binary_gray_cvt:0.1a0"

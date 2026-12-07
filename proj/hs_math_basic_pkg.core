@@ -1,9 +1,11 @@
 CAPI=2:
-name: hasunosora:math:basic_pkg:0.1a1
+name: hasunosora:math:basic_pkg:1.0
 description: Basic math functions package
 
 filesets:
   pkg:
+    depend:
+      - ">=hasunosora:infra:include:0.1a0"
     files:
       - pkg/hs_math_basic_pkg.sv
     file_type: systemVerilogSource

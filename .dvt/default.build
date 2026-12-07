@@ -1,0 +1,6 @@
++dvt_init+xcelium.xrun -uvm
+proj/pkg/*.sv
+proj/if/*.sv
+proj/rtl/**/*.sv
+proj/tb/**/*.sv
++incdir+proj/include

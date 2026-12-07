@@ -22,12 +22,21 @@
 // AUTHOR:    Onodera Tsusaki
 // EMAIL:     apertureelectronic@outlook.com
 //-----------------------------------------------------------------------
-// RELEASE VERSION:     0.1a0
-// VERSION DESCRIPTION: Initial version
+// RELEASE VERSION:     1.0
+// VERSION DESCRIPTION: Stable Release Edition
 //-----------------------------------------------------------------------
 // RELEASES:
 // VERSION    AUTHOR        RELEASE DATE  DESCRIPTION
 // 0.1a0      O. Tsusaki    2025/09       Initial version
+// 1.0        O. Tsusaki    2026/12/7     Stable Release Edition
+//                                        - Use CE control on RAM read path
+//                                          for both OUTPUT DFF enable and 
+//                                          disable.
+//                                        - Fix the address width out-of-range
+//                                          when DATA_DEPTH = 1
+//                                        - Use "always" instead of "always_ff"
+//                                          for cross-clock domain operations
+//                                          on TDPRAM
 //-----------------------------------------------------------------------
 // PURPOSE:
 //  True dual-port RAM (2WR) w/ Latency = 1 or 2
@@ -52,7 +61,7 @@ import hs_ifr_misc_typedefs_pkg::*;
     parameter  type   DATA_TYPE     = logic[7:0],
     parameter  int    DATA_DEPTH    = 16,
     parameter  bool_e EN_OUTPUT_REG = BOOL_FALSE,
-    `LP_MODULE int    ADDR_WIDTH    = $clog2(DATA_DEPTH)
+    `LP_MODULE int    ADDR_WIDTH    = (DATA_DEPTH <= 1) ? 1 : $clog2(DATA_DEPTH)
 )
 (
     // Clock (the RAM has not reset)
@@ -82,40 +91,26 @@ DATA_TYPE      ram             [DATA_DEPTH_REAL];
 DATA_TYPE      pa_ram_rdout;
 DATA_TYPE      pb_ram_rdout;
 
-always_ff @(posedge pa_clk) begin : port_a_wr
-    if (pa_ce && pa_wen) ram[pa_addr] <= pa_wdata;
-end : port_a_wr
+always @(posedge pa_clk) begin : port_a_ram
+    if (pa_ce) begin
+        if (pa_wen) ram[pa_addr] <= pa_wdata;
+        pa_ram_rdout <= ram[pa_addr];
+    end
+end : port_a_ram
 
-always_ff @(posedge pb_clk) begin : port_b_wr
-    if (pb_ce && pb_wen) ram[pb_addr] <= pb_wdata;
-end : port_b_wr
+always @(posedge pb_clk) begin : port_b_ram
+    if (pb_ce) begin
+        if (pb_wen) ram[pb_addr] <= pb_wdata;
+        pb_ram_rdout <= ram[pb_addr];
+    end
+end : port_b_ram
 
 `GENERATE_START
 if (EN_OUTPUT_REG == BOOL_FALSE) begin : no_output_dff
-    always_ff @(posedge pa_clk) begin : port_a_rd_ce
-        if (pa_ce) begin
-            pa_ram_rdout <= ram[pa_addr];
-        end
-    end : port_a_rd_ce
-
-    always_ff @(posedge pb_clk) begin : port_b_rd_ce
-        if (pb_ce) begin
-            pb_ram_rdout <= ram[pb_addr];
-        end
-    end : port_b_rd_ce
-
     assign pa_rdata = pa_ram_rdout;
     assign pb_rdata = pb_ram_rdout;
 end : no_output_dff
 else begin : has_output_dff
-    always_ff @(posedge pa_clk) begin : port_a_rd_noce
-        pa_ram_rdout <= ram[pa_addr];
-    end : port_a_rd_noce
-
-    always_ff @(posedge pb_clk) begin : port_b_rd_noce
-        pb_ram_rdout <= ram[pb_addr];
-    end : port_b_rd_noce
-
     always_ff @(posedge pa_clk) begin : port_a_odff
         if (pa_ce) pa_rdata <= pa_ram_rdout;
     end : port_a_odff

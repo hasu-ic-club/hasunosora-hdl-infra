@@ -22,12 +22,16 @@
 // AUTHOR:    Onodera Tsusaki
 // EMAIL:     apertureelectronic@outlook.com
 //-------------------------------------------------------------------------
-// RELEASE VERSION: 0.1a0
-// VERSION DESCRIPTION: First Edition
+// RELEASE VERSION: 1.0
+// VERSION DESCRIPTION: Stable Release Edition
 //-------------------------------------------------------------------------
 // RELEASES:
 // VERSION    AUTHOR        RELEASE DATE  DESCRIPTION
 // 0.1a0      O. Tsusaki    2025/9/9      First Edition
+// 1.0        O. Tsusaki    2026/12/7     Stable Release Edition
+//                                        - Fix the width estimation overflow
+//                                          when data width >= 32-bit
+//                                        - Fix the index out-of-range compile error
 //-------------------------------------------------------------------------
 // PURPOSE: Pipelined multiple input unsigned adder
 //
@@ -53,9 +57,7 @@ module hs_arith_multi_in_uadder_pipe
     parameter  int    INPUT_NUM            = 16,
     parameter  int    PIPE_INSERT_INTERVAL = 1,
     parameter  bool_e EN_INPUT_REG         = hs_ifr_misc_typedefs_pkg::BOOL_FALSE,
-    `LP_MODULE int    EACH_INPUT_MAX       = (2 ** (DATA_WIDTH) - 1),
-    `LP_MODULE int    OUTPUT_MAX           = INPUT_NUM * EACH_INPUT_MAX,
-    `LP_MODULE int    OUTPUT_WIDTH         = $clog2(OUTPUT_MAX + 1)
+    `LP_MODULE int    OUTPUT_WIDTH         = DATA_WIDTH + $clog2(INPUT_NUM)
 )
 (
     // Clock & reset
@@ -127,8 +129,10 @@ end : adder_inputs
 for (lvl = 0; lvl < ADD2_LEVEL; lvl++) begin : adder_levels
     if ((lvl % PIPE_INSERT_INTERVAL) == (PIPE_INSERT_INTERVAL - 1)) begin : adder_insert_pipe
         for (index = 0; index < INPUT_NUM_UPCEIL / (2 ** (lvl + 1)); index++) begin : adder_level_pipe
+            localparam int CE_TAP_IDX = (lvl / PIPE_INSERT_INTERVAL) + ((EN_INPUT_REG == hs_ifr_misc_typedefs_pkg::BOOL_TRUE) ? 1 : 0);
+
             always_ff @(posedge clk) begin
-                if ((EN_INPUT_REG == hs_ifr_misc_typedefs_pkg::BOOL_TRUE) ? ce_tap[(lvl / PIPE_INSERT_INTERVAL) + 1] : ce_tap[(lvl / PIPE_INSERT_INTERVAL)]) begin
+                if (ce_tap[CE_TAP_IDX]) begin
                     // When we enabled the input register, the CE of the first adder level must be
                     // shift by one clock cycle to ensure the correct result.
                     add2_result[lvl + 1][index]           <= add2_result[lvl][index] + add2_result[lvl][index + INPUT_NUM_UPCEIL / (2 ** (lvl + 1))];

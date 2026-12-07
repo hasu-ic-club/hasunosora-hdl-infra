@@ -22,12 +22,18 @@
 // AUTHOR:    Onodera Tsusaki
 // EMAIL:     apertureelectronic@outlook.com
 //-------------------------------------------------------------------------
-// RELEASE VERSION: 0.1a0
-// VERSION DESCRIPTION: First Edition
+// RELEASE VERSION: 1.0
+// VERSION DESCRIPTION: Stable Release
 //-------------------------------------------------------------------------
 // RELEASES:
 // VERSION    AUTHOR        RELEASE DATE  DESCRIPTION
 // 0.1a0      O. Tsusaki    2025/10/2     First Edition
+// 1.0        O. Tsusaki    2026/12/7     Stable Release
+//                                        - Fix bit-width parameters.
+//                                        - Remove TWAKEUP from handshake 
+//                                          stable assertion. Add a new 
+//                                          assertion for TWAKEUP holding
+//                                          until handshake occurred.
 //-------------------------------------------------------------------------
 // PURPOSE: Standard ARM AMBA AXI-Stream interface
 //
@@ -35,9 +41,9 @@
 // PARAMETERS:
 // PARAMETER NAME      RANGE       DESCRIPTION                 DEFAULT VALUE
 // TDATA_WIDTH         1~16777216  Data width                  8
-// TID_WIDTH           0~128       ID width                    1
-// TDEST_WIDTH         0~128       Destination width           1
-// TUSER_WIDTH         0~16777216  User field width            1
+// TID_WIDTH           1~128       ID width                    1
+// TDEST_WIDTH         1~128       Destination width           1
+// TUSER_WIDTH         1~16777216  User field width            1
 //-FHDR--------------------------------------------------------------------
 
 `include "hs_ifr_global.svh"
@@ -51,8 +57,8 @@ interface hs_bus_amba_axis_if
         parameter int TID_WIDTH   = 1,
         parameter int TDEST_WIDTH = 1,
         parameter int TUSER_WIDTH = 1,
-        parameter int TKEEP_WIDTH = TDATA_WIDTH / 8,
-        parameter int TSTRB_WIDTH = TDATA_WIDTH / 8
+        parameter int TKEEP_WIDTH = (TDATA_WIDTH + 7) / 8,
+        parameter int TSTRB_WIDTH = (TDATA_WIDTH + 7) / 8
     )
     (
         input logic aclk,
@@ -96,8 +102,7 @@ interface hs_bus_amba_axis_if
                 $stable(tlast) &&
                 $stable(tid)   &&
                 $stable(tdest) &&
-                $stable(tuser) &&
-                $stable(twakeup)
+                $stable(tuser)
             );
     endproperty : p_hold_payload_until_handshake
     assert property (p_hold_payload_until_handshake)
@@ -111,6 +116,15 @@ interface hs_bus_amba_axis_if
     assert property (p_tvalid_hold_until_tready)
         else $error("AXI-Stream TVALID deasserted before TREADY handshake");
 
-    //  3. Coverage point for handshake
+    //  Add in v1.0
+    //  3. TWAKEUP should hold until the handshake occurred
+    property p_twakeup_hold_until_handshake;
+        @(posedge aclk) disable iff (!aresetn)
+            tvalid && !tready && twakeup |=> twakeup;
+    endproperty : p_twakeup_hold_until_handshake
+    assert property (p_twakeup_hold_until_handshake)
+        else $error("AXI-Stream TWAKEUP deasserted before handshake occurred");
+
+    //  4. Coverage point for handshake
     cover property ( @(posedge aclk) disable iff (!aresetn) tvalid && tready );
 endinterface : hs_bus_amba_axis_if

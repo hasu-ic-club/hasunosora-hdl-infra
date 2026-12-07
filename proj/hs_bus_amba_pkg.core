@@ -1,0 +1,16 @@
+CAPI=2:
+name: hasunosora:bus:amba_pkg:1.0
+description: Standard ARM AMBA type definition package
+
+filesets:
+  pkg:
+    depend:
+      - ">=hasunosora:infra:include:0.1a0"
+    files:
+      - pkg/hs_bus_amba_axi_typedefs_pkg.sv
+    file_type: systemVerilogSource
+
+targets:
+  default: &default
+    filesets:
+      - pkg

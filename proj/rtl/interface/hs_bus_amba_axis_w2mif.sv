@@ -22,12 +22,14 @@
 // AUTHOR:    Onodera Tsusaki
 // EMAIL:     apertureelectronic@outlook.com
 //-------------------------------------------------------------------------
-// RELEASE VERSION: 0.1a0
-// VERSION DESCRIPTION: First Edition
+// RELEASE VERSION: 1.0
+// VERSION DESCRIPTION: Stable Release
 //-------------------------------------------------------------------------
 // RELEASES:
 // VERSION    AUTHOR        RELEASE DATE  DESCRIPTION
 // 0.1a0      O. Tsusaki    2025/10/2     First Edition
+// 1.0        O. Tsusaki    2026/12/7     Stable Release
+//                                        - Fix bit-width parameters.
 //-------------------------------------------------------------------------
 // PURPOSE: Wire to standard ARM AMBA AXI-Stream interface master adapter
 //
@@ -47,8 +49,8 @@ module hs_bus_amba_axis_w2mif
     parameter int TID_WIDTH   = 1,
     parameter int TDEST_WIDTH = 1,
     parameter int TUSER_WIDTH = 1,
-    parameter int TSTRB_WIDTH = TDATA_WIDTH / 8,
-    parameter int TKEEP_WIDTH = TDATA_WIDTH / 8
+    parameter int TKEEP_WIDTH = (TDATA_WIDTH + 7) / 8,
+    parameter int TSTRB_WIDTH = (TDATA_WIDTH + 7) / 8
 )
 (
     // Wire

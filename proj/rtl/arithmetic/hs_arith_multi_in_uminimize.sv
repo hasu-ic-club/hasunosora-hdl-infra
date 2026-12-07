@@ -22,15 +22,20 @@
 // AUTHOR:    Onodera Tsusaki
 // EMAIL:     apertureelectronic@outlook.com
 //-------------------------------------------------------------------------
-// RELEASE VERSION: 0.1a0
-// VERSION DESCRIPTION: First Edition
+// RELEASE VERSION: 1.0
+// VERSION DESCRIPTION: Stable Release Edition
 //-------------------------------------------------------------------------
 // RELEASES:
 // VERSION    AUTHOR        RELEASE DATE  DESCRIPTION
 // 0.1a0      O. Tsusaki    2025/9/9      First Edition
+// 1.0        O. Tsusaki    2026/12/7     Stable Release Edition
+//                                        - Fix data lost problem, X problem 
+//                                          when INPUT_NUM is not a power of 2
 //-------------------------------------------------------------------------
 // PURPOSE: Get the value and index of minimum (unsigned) 
-//         item from multiple inputs
+//          item from multiple inputs.
+//          Note: If multiple elements share the minimum value, the core
+//                arbitrarily selects the index of one of them.
 //
 //-------------------------------------------------------------------------
 // PARAMETERS:
@@ -73,25 +78,36 @@ typedef struct packed
     logic [INDEX_WIDTH - 1:0] idx;
 } min_aux_bundle_s;
 
+typedef logic [DATA_WIDTH - 1:0] data_t;
 
-localparam       int                    MIN2_LEVEL                                  = $clog2(INPUT_NUM);
+localparam       int MIN2_LEVEL                                         = $clog2(INPUT_NUM);
+localparam       int INPUT_NUM_UPCEIL                                   = 2 ** MIN2_LEVEL;
 
-logic                [DATA_WIDTH - 1:0] result          [MIN2_LEVEL + 1][INPUT_NUM];
-min_aux_bundle_s                        result_aux      [MIN2_LEVEL + 1][INPUT_NUM];
-logic                                   result_valid    [MIN2_LEVEL + 1][INPUT_NUM];
+
+data_t               result          [MIN2_LEVEL + 1][INPUT_NUM_UPCEIL];
+min_aux_bundle_s     result_aux      [MIN2_LEVEL + 1][INPUT_NUM_UPCEIL];
+logic                result_valid    [MIN2_LEVEL + 1][INPUT_NUM_UPCEIL];
 
 `GENERATE_START
-for (index = 0; index < INPUT_NUM; index++) begin : min_inputs
-    assign result[0][index]              = din[index];
-    assign result_aux[0][index].idx      = INDEX_WIDTH'(index);
-    assign result_aux[0][index].aux_data = aux_din[index];
-    assign result_valid[0][index]        = valid[index];
+for (index = 0; index < INPUT_NUM_UPCEIL; index++) begin : min_inputs
+    if (index < INPUT_NUM) begin : min_input_in_range
+        assign result[0][index]              = din[index];
+        assign result_aux[0][index].idx      = INDEX_WIDTH'(index);
+        assign result_aux[0][index].aux_data = aux_din[index];
+        assign result_valid[0][index]        = valid[index];
+    end : min_input_in_range
+    else begin : min_input_padding
+        assign result[0][index]              = '0;
+        assign result_aux[0][index].idx      = INDEX_WIDTH'(index);
+        assign result_aux[0][index].aux_data = '0;
+        assign result_valid[0][index]        = '0;
+    end : min_input_padding
 end : min_inputs
 `GENERATE_END
 
 `GENERATE_START
 for (lvl = 0; lvl < MIN2_LEVEL; lvl++) begin : min_levels
-    for (index = 0; index < INPUT_NUM / (2 ** (lvl + 1)); index++) begin : min_level
+    for (index = 0; index < INPUT_NUM_UPCEIL / (2 ** (lvl + 1)); index++) begin : min_level
 
         // Use the dual-input minimizer to get the minimal value
         // The auxiliary path is used for passing the index and user's auxiliary data
@@ -102,16 +118,16 @@ for (lvl = 0; lvl < MIN2_LEVEL; lvl++) begin : min_levels
         )
         d_in_min_inst
         (
-            .din0            (result[lvl][index]                                     ),
-            .din1            (result[lvl][index + INPUT_NUM / (2 ** (lvl + 1))]      ),
-            .din0_valid      (result_valid[lvl][index]                               ),
-            .din1_valid      (result_valid[lvl][index + INPUT_NUM / (2 ** (lvl + 1))]),
-            .aux_din0        (result_aux[lvl][index]                                 ),
-            .aux_din1        (result_aux[lvl][index + INPUT_NUM / (2 ** (lvl + 1))]  ),
-            .minimal_value   (result[lvl + 1][index]                                 ),
-            .minimal_aux_data(result_aux[lvl + 1][index]                             ),
-            .minimal_index   (                                                       ),
-            .minimal_valid   (result_valid[lvl + 1][index]                           )
+            .din0            (result[lvl][index]                                            ),
+            .din1            (result[lvl][index + INPUT_NUM_UPCEIL / (2 ** (lvl + 1))]      ),
+            .din0_valid      (result_valid[lvl][index]                                      ),
+            .din1_valid      (result_valid[lvl][index + INPUT_NUM_UPCEIL / (2 ** (lvl + 1))]),
+            .aux_din0        (result_aux[lvl][index]                                        ),
+            .aux_din1        (result_aux[lvl][index + INPUT_NUM_UPCEIL / (2 ** (lvl + 1))]  ),
+            .minimal_value   (result[lvl + 1][index]                                        ),
+            .minimal_aux_data(result_aux[lvl + 1][index]                                    ),
+            .minimal_index   (                                                              ),
+            .minimal_valid   (result_valid[lvl + 1][index]                                  )
         );
     end : min_level
 end : min_levels

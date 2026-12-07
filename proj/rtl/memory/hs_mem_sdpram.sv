@@ -22,12 +22,15 @@
 // AUTHOR:    Onodera Tsusaki
 // EMAIL:     apertureelectronic@outlook.com
 //-----------------------------------------------------------------------
-// RELEASE VERSION:     0.1a0
-// VERSION DESCRIPTION: Initial version
+// RELEASE VERSION:     1.0
+// VERSION DESCRIPTION: Stable Release Edition
 //-----------------------------------------------------------------------
 // RELEASES:
 // VERSION    AUTHOR        RELEASE DATE  DESCRIPTION
 // 0.1a0      O. Tsusaki    2025/09       Initial version
+// 1.0        O. Tsusaki    2026/12/7     Stable Release Edition
+//                                        - Fix the address width out-of-range
+//                                          when DATA_DEPTH = 1
 //-----------------------------------------------------------------------
 // PURPOSE:
 //  Simple dual-port RAM (1W/1R) w/ Latency = 1
@@ -50,7 +53,7 @@ import hs_math_basic_pkg::ceil_to_nxt_pow2;
     parameter  type DATA_TYPE  = logic[7:0],
     parameter  int  DATA_DEPTH = 16,
 
-    `LP_MODULE int  ADDR_WIDTH = $clog2(DATA_DEPTH)
+    `LP_MODULE int  ADDR_WIDTH = (DATA_DEPTH <= 1) ? 1 : $clog2(DATA_DEPTH)
 )
 (
     // Clock (the RAM has not reset)

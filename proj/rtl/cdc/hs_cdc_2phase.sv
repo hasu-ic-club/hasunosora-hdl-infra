@@ -22,12 +22,15 @@
 // AUTHOR:    Onodera Tsusaki
 // EMAIL:     apertureelectronic@outlook.com
 //-------------------------------------------------------------------------
-// RELEASE VERSION: 0.1a0
-// VERSION DESCRIPTION: First Edition
+// RELEASE VERSION: 1.0
+// VERSION DESCRIPTION: Stable Release Edition
 //-------------------------------------------------------------------------
 // RELEASES:
 // VERSION    AUTHOR        RELEASE DATE  DESCRIPTION
 // 0.1a0      O. Tsusaki    2025/9/25     First Edition
+// 1.0        O. Tsusaki    2026/12/7     Stable Release Edition
+//                                        - Remove unnecessary ASYNC_REG_HINT from
+//                                          data capture DFF (dst_reg)
 //-------------------------------------------------------------------------
 // PURPOSE: 2-Phase clock domain cross for multi-bit data
 //
@@ -64,7 +67,7 @@ module hs_cdc_2phase
 );
 
 DATA_TYPE src_reg;
-`ASYNC_REG_HINT DATA_TYPE dst_reg;
+DATA_TYPE dst_reg;
 
 logic     src_2phase_reg;
 logic     dst_2phase_reg;

@@ -22,13 +22,16 @@
 // AUTHOR:    Onodera Tsusaki
 // EMAIL:     apertureelectronic@outlook.com
 //-------------------------------------------------------------------------
-// RELEASE VERSION: 0.1a0
-// VERSION DESCRIPTION: First Edition
+// RELEASE VERSION: 1.0
+// VERSION DESCRIPTION: Stable release edition
 //-------------------------------------------------------------------------
 // RELEASES:
 // VERSION    AUTHOR        RELEASE DATE  DESCRIPTION
 // 0.1a0      O. Tsusaki    2025/9/26     First Edition
 // 0.1a1      O. Tsusaki    2026/4/25     Fix the overload detector logic
+// 1.0        O. Tsusaki    2026/12/7     Stable release edition
+//                                        - Fix the pulse lost problem during
+//                                          EN_FEEDBACK = TRUE and overload
 //-------------------------------------------------------------------------
 // PURPOSE: Robust clock domain cross synchronizer for pulse signals
 //
@@ -92,6 +95,29 @@ end : exp_lvl_low
 assign pulse_valid       = (pulse_in == expected_pulse);
 
 // Pulse to level changed
+`GENERATE_START
+// Fix (v1.0): With EN_FEEDBACK enabled, a subsequent overloaded pulse
+// may overwrite pulse_lvl before the previous pulse is captured by
+// the slower destination clock domain, causing pulse loss and
+// breaking overload detection.
+if (EN_FEEDBACK == BOOL_TRUE) begin : pulse_lvl_dff_fb
+logic pulse_lvl_dff_ce;
+
+assign pulse_lvl_dff_ce  = pulse_valid & (pulse_lvl_fb_synced_src == pulse_lvl);
+
+hs_unit_dff_ce #(
+    .RESET_VALUE(1'b0 ),
+    .DATA_TYPE  (logic)
+)
+pulse_lvl_dff_inst (
+    .clk    (src_clk         ),
+    .aresetn(src_aresetn     ),
+    .ce     (pulse_lvl_dff_ce),
+    .din    (~pulse_lvl      ),
+    .dout   (pulse_lvl       )
+);  
+end : pulse_lvl_dff_fb
+else begin : pulse_lvl_dff_non_fb
 hs_unit_dff_ce #(
     .RESET_VALUE(1'b0 ),
     .DATA_TYPE  (logic)
@@ -103,6 +129,8 @@ pulse_lvl_dff_inst (
     .din    (~pulse_lvl ),
     .dout   (pulse_lvl  )
 );
+end : pulse_lvl_dff_non_fb
+`GENERATE_END
 
 // Level changed monitor
 hs_unit_dff #(

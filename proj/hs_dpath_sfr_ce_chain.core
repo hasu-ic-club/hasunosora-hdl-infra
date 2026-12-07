@@ -1,5 +1,5 @@
 CAPI=2:
-name: hasunosora:dpath:sfr_ce_chain:0.1a0
+name: hasunosora:dpath:sfr_ce_chain:1.0
 description: Paramaterized shift register (SFR) w/ Clock Enable Chain
 
 filesets:

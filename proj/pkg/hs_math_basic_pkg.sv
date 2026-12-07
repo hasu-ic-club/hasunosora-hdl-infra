@@ -22,13 +22,17 @@
 // AUTHOR:    Onodera Tsusaki
 // EMAIL:     apertureelectronic@outlook.com
 //-------------------------------------------------------------------------
-// RELEASE VERSION: 0.1a0
-// VERSION DESCRIPTION: First Edition
+// RELEASE VERSION: 1.0
+// VERSION DESCRIPTION: Stable Release Edition
 //-------------------------------------------------------------------------
 // RELEASES:
 // VERSION    AUTHOR        RELEASE DATE  DESCRIPTION
 // 0.1a0      O. Tsusaki    2025/9/13     First Edition
 // 0.1a1      O. Tsusaki    2025/12/3     Add max/min function
+// 1.0        O. Tsusaki    2026/12/7     Stable Release Edition
+//                                        - Fix wrong result of 'is_pow2', 'ceil_div',
+//                                          'gcd', 'lcm' function on some
+//                                          special input.
 //-------------------------------------------------------------------------
 // PURPOSE: Basic math functions package
 //
@@ -58,36 +62,55 @@ package hs_math_basic_pkg;
 
     // Map
     function automatic int map(int value, int in_min, int in_max, int out_min, int out_max);
-        return (value - in_min) * (out_max - out_min) / (in_max - in_min) + out_min;
+        automatic longint mul = (longint'(value) - longint'(in_min)) * (longint'(out_max) - longint'(out_min));
+        return int'(mul / (longint'(in_max) - longint'(in_min)) + longint'(out_min));
     endfunction : map
 
     // Get greatest common divisor (GCD)
     function automatic int gcd(int arg_x, int arg_y);
-        if (arg_y == 0) return arg_x;
-        else return gcd(arg_y, arg_x % arg_y);
-    endfunction
+        automatic int a = (arg_x < 0) ? -arg_x : arg_x;
+        automatic int b = (arg_y < 0) ? -arg_y : arg_y;
+        if (b == 0) return a;
+        else        return gcd(b, a % b);
+    endfunction : gcd
 
     // Get least common multiple (LCM)
     function automatic int lcm(int arg_x, int arg_y);
-        return arg_x * arg_y / gcd(arg_x, arg_y);
+        automatic longint a = (arg_x < 0) ? -longint'(arg_x) : longint'(arg_x);
+        automatic longint b = (arg_y < 0) ? -longint'(arg_y) : longint'(arg_y);
+        if (a == 0 || b == 0) return 0;
+        return int'((a / gcd(arg_x, arg_y)) * b);
     endfunction : lcm
 
     // Get ceil(dividend / divisor)
     function automatic int ceil_div(int dividend, int divisor);
+        automatic int sign = ((dividend > 0) && (divisor < 0)) || ((dividend < 0) && (divisor > 0));
+
         automatic int quotient = dividend / divisor;
         automatic int revised  = quotient * divisor;
-        return (revised != dividend) ? quotient + 1 : quotient;
+
+        if (sign) begin
+            return quotient;
+        end
+        else begin
+            return (revised != dividend) ? quotient + 1 : quotient;
+        end
     endfunction
     
     // Return 1 if the value is a power of 2
     function automatic bit is_pow2(int value);
+        if (value <= 0) begin
+            return 0;
+        end
+
         return ((value) & (value - 1)) == 0; 
     endfunction : is_pow2
     
     // Return the minimum power of 2 number greater than value 
     function automatic int ceil_to_nxt_pow2(int value);
         automatic int bits = $clog2(value); 
-        
+
+        if (value <= 1) return 1;
         if (is_pow2(value)) return value;
         
         return 2 ** bits;

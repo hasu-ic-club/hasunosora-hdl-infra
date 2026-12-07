@@ -1,5 +1,5 @@
 CAPI=2:
-name: hasunosora:mem:tdpram:0.1a0
+name: hasunosora:mem:tdpram:1.0
 description: True dual-port RAM (2WR) w/ Latency = 1 or 2
 
 filesets:

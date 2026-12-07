@@ -22,12 +22,16 @@
 // AUTHOR:    Onodera Tsusaki
 // EMAIL:     apertureelectronic@outlook.com
 //-----------------------------------------------------------------------
-// RELEASE VERSION:     0.1a0
-// VERSION DESCRIPTION: Initial version
+// RELEASE VERSION:     1.0
+// VERSION DESCRIPTION: Stable Release Version
 //-----------------------------------------------------------------------
 // RELEASES:
 // VERSION    AUTHOR        RELEASE DATE  DESCRIPTION
 // 0.1a0      O. Tsusaki    2025/09       Initial version
+// 1.0        O. Tsusaki    2026/12/7     Stable Release Version
+//                                        - Add reset value parameter
+//                                          to avoid mis-detection during
+//                                          reset.
 //-----------------------------------------------------------------------
 // PURPOSE:
 //  Synchronized Edge Detector
@@ -37,6 +41,8 @@
 //-----------------------------------------------------------------------
 // EDGE              edge_e        Which edge should be   hs_ifr_misc_typedefs_pkg::EDGE_POSEDGE
 //                                 detected out
+// RESET_VALUE       logic         External signal state  1'b0
+//                                 during reset assert
 //-FHDR------------------------------------------------------------------
 
 `include "hs_ifr_global.svh"
@@ -47,7 +53,8 @@
 module hs_unit_sedge_det
     import hs_ifr_misc_typedefs_pkg::edge_e;
 #(
-    parameter edge_e EDGE = hs_ifr_misc_typedefs_pkg::EDGE_POSEDGE
+    parameter edge_e EDGE        = hs_ifr_misc_typedefs_pkg::EDGE_POSEDGE,
+    parameter logic  RESET_VALUE = 1'b0
 )
 (
     // Clock & reset
@@ -64,9 +71,9 @@ module hs_unit_sedge_det
 logic sig_dly_1cycle;
 
 hs_dpath_sfr #(
-    .RESET_VALUE(1'b0 ),
-    .LATENCY    (1    ),
-    .DATA_TYPE  (logic)
+    .RESET_VALUE(RESET_VALUE),
+    .LATENCY    (1          ),
+    .DATA_TYPE  (logic      )
 )
 lat1_sfr_inst (
     .clk    (clk           ),

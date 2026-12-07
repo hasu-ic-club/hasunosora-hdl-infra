@@ -22,12 +22,14 @@
 // AUTHOR:    Onodera Tsusaki
 // EMAIL:     apertureelectronic@outlook.com
 //-----------------------------------------------------------------------
-// RELEASE VERSION:     0.1a0
-// VERSION DESCRIPTION: Initial version
+// RELEASE VERSION:     1.0
+// VERSION DESCRIPTION: Stable release edition
 //-----------------------------------------------------------------------
 // RELEASES:
 // VERSION    AUTHOR        RELEASE DATE  DESCRIPTION
 // 0.1a0      O. Tsusaki    2025/09       Initial version
+// 1.0        O. Tsusaki    2026/12/07    Stable release edition
+//                                        - Fix the wrong data to CE SFR
 //-----------------------------------------------------------------------
 // PURPOSE:
 //  Paramaterized shift register (SFR) w/ Clock Enable Chain
@@ -77,7 +79,7 @@ logic          ce_reg [LATENCY];
 // ce -> CE SFR
 always_ff @(posedge clk, negedge aresetn) begin : ce_i_dff
     if (!aresetn) ce_reg[0] <= '0;
-    else          ce_reg[0] <= din;
+    else          ce_reg[0] <= ce;
 end : ce_i_dff
 
 // din -> SFR

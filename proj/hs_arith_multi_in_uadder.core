@@ -1,5 +1,5 @@
 CAPI=2:
-name: hasunosora:arith:multi_in_uadder:0.1a0
+name: hasunosora:arith:multi_in_uadder:1.0
 description: Multiple input unsigned adder
 
 filesets:

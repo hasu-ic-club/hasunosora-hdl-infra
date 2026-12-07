@@ -4,6 +4,8 @@ description: Type definition packages for Hasunosora RTL infrastructure
 
 filesets:
   pkg:
+    depend:
+      - ">=hasunosora:infra:include:0.1a0"
     files:
       - pkg/hs_ifr_int_typedefs_pkg.sv
       - pkg/hs_ifr_misc_typedefs_pkg.sv

@@ -22,12 +22,14 @@
 // AUTHOR:    Onodera Tsusaki
 // EMAIL:     apertureelectronic@outlook.com
 //-------------------------------------------------------------------------
-// RELEASE VERSION: 0.1a0
-// VERSION DESCRIPTION: First Edition
+// RELEASE VERSION: 0.1a1
+// VERSION DESCRIPTION: Fixed Edition
 //-------------------------------------------------------------------------
 // RELEASES:
 // VERSION    AUTHOR        RELEASE DATE  DESCRIPTION
 // 0.1a0      O. Tsusaki    2025/9/12     First Edition
+// 0.1a1      O. Tsusaki    2026/12/7     Fix a compile error on the argument of
+//                                        "outer_product_c"'s "apply" function.
 //-------------------------------------------------------------------------
 // PURPOSE: Functional utils for verification
 //
@@ -57,7 +59,7 @@ package hs_verify_functional_utils_pkg;
         typedef DATA_TYPE_R rtn_type_queue[$];
         
         static function void apply(
-                const ref DATA_TYPE_R list_r[$],
+                ref DATA_TYPE_R list_r[$],
                 const ref DATA_TYPE_A list_a[$], 
                 const ref DATA_TYPE_B list_b[$],
                 input hs_verify_lambda_pkg::lambda_2elem_c#(        DATA_TYPE_A, DATA_TYPE_B, DATA_TYPE_R

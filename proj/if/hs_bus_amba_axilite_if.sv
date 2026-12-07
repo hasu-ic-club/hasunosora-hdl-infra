@@ -22,8 +22,8 @@
 // AUTHOR:    Onodera Tsusaki
 // EMAIL:     apertureelectronic@outlook.com
 //-------------------------------------------------------------------------
-// RELEASE VERSION: 0.1a2
-// VERSION DESCRIPTION: New version with pre-define enumeration/structures
+// RELEASE VERSION: 1.0
+// VERSION DESCRIPTION: New stable release
 //-------------------------------------------------------------------------
 // RELEASES:
 // VERSION    AUTHOR        RELEASE DATE  DESCRIPTION
@@ -32,6 +32,16 @@
 // 0.1a2      O. Tsusaki    2025/10/16    Import hs_ifr_amba_axi_typedefs_pkg
 //                                        to use pre-defined enumeration and structures
 //                                        to simplify the interface definition
+// 1.0        O. Tsusaki    2026/12/7     New stable release
+//                                        - Fix the default value of POISON_WIDTH.
+//                                          For standard, the POISION_WIDTH should be bits
+//                                          of 64-bit group of DATA_WIDTH.
+//                                        - Fix the width of ARTRACE signal.
+//                                        - Fix the width of RUSER by AXI5 standard.
+//                                        - Allow AWUSER/ARUSER use different width with
+//                                          WUSER/BUSER by setting USER_REQ_WIDTH
+//                                        - Add AWUSER signal.
+//                                        - Fix wrong port width when BRESP_WIDTH = 0.
 //-------------------------------------------------------------------------
 // PURPOSE: Standard ARM AMBA AXI5-Lite interface
 //
@@ -44,9 +54,11 @@
 // DATA_WIDTH          1~16777216  Data width                  32
 // USER_DATA_WIDTH     1~16777216  User field width in data    1
 // USER_RESP_WIDTH     1~16777216  User field width in resp.   1
+// USER_REQ_WIDTH      1~16777216  User field width in addr.   1
+//                                 request
 // SUBSYSID_WIDTH      1~8         Subsystem ID width          1
-// BRESP_WIDTH         0,2,3       Write response msg. width   2
-// RRESP_WIDTH         0,2,3       Read response msg. width    2
+// BRESP_WIDTH         2,3         Write response msg. width   2
+// RRESP_WIDTH         2,3         Read response msg. width    2
 //-FHDR--------------------------------------------------------------------
 
 `include "hs_ifr_global.svh"
@@ -61,10 +73,11 @@ interface hs_bus_amba_axilite_if
         parameter int ID_R_WIDTH      = 1,
         parameter int ADDR_WIDTH      = 32,
         parameter int DATA_WIDTH      = 32,
-        parameter int STRB_WIDTH      = DATA_WIDTH / 8,
+        parameter int STRB_WIDTH      = (DATA_WIDTH + 7) / 8,
         parameter int USER_DATA_WIDTH = 1,
         parameter int USER_RESP_WIDTH = 1,
-        parameter int POISON_WIDTH    = int'($ceil(DATA_WIDTH / 8.0)),
+        parameter int USER_REQ_WIDTH  = 1,
+        parameter int POISON_WIDTH    = (DATA_WIDTH + 63) / 64,
         parameter int SUBSYSID_WIDTH  = 3,
         parameter int BRESP_WIDTH     = 2,
         parameter int RRESP_WIDTH     = 2
@@ -73,6 +86,8 @@ interface hs_bus_amba_axilite_if
         input logic aclk,
         input logic aresetn
     );
+
+    localparam int RUSER_WIDTH = USER_DATA_WIDTH + USER_RESP_WIDTH;
 
     // Write request channel
     logic                         awready;
@@ -84,6 +99,7 @@ interface hs_bus_amba_axilite_if
     logic                         awtrace;
     logic [SUBSYSID_WIDTH - 1:0]  awsubsysid;
     logic                         awidunq;
+    logic [USER_REQ_WIDTH - 1:0]  awuser;
 
     // Write data channel
     logic                         wvalid;
@@ -110,8 +126,8 @@ interface hs_bus_amba_axilite_if
     logic [ADDR_WIDTH - 1:0]      araddr;
     logic [2:0]                   arsize;
     axprot_s                      arprot;
-    logic [USER_DATA_WIDTH - 1:0] aruser;
-    logic [POISON_WIDTH - 1:0]    artrace;
+    logic [USER_REQ_WIDTH - 1:0]  aruser;
+    logic                         artrace;
     logic [SUBSYSID_WIDTH - 1:0]  arsubsysid;
     logic                         aridunq;
 
@@ -122,7 +138,7 @@ interface hs_bus_amba_axilite_if
     logic                         ridunq;
     logic [DATA_WIDTH - 1:0]      rdata;
     logic [RRESP_WIDTH - 1:0]     rresp;
-    logic [USER_RESP_WIDTH - 1:0] ruser;
+    logic [RUSER_WIDTH - 1:0]     ruser;
     logic [POISON_WIDTH - 1:0]    rpoison;
     logic                         rtrace;
 
@@ -130,7 +146,7 @@ interface hs_bus_amba_axilite_if
     modport master
     (
         // Write address channel
-        output awvalid, awid, awaddr, awsize, awprot, awtrace, awsubsysid, awidunq,
+        output awvalid, awid, awaddr, awsize, awprot, awtrace, awsubsysid, awidunq, awuser,
         input  awready,
 
         // Write data channel
@@ -154,7 +170,7 @@ interface hs_bus_amba_axilite_if
     modport slave
     (
         // Write address channel
-        input  awvalid, awid, awaddr, awsize, awprot, awtrace, awsubsysid, awidunq,
+        input  awvalid, awid, awaddr, awsize, awprot, awtrace, awsubsysid, awidunq, awuser,
         output awready,
 
         // Write data channel
@@ -185,7 +201,8 @@ interface hs_bus_amba_axilite_if
                 $stable(awprot)    &&
                 $stable(awtrace)   &&
                 $stable(awsubsysid)&&
-                $stable(awidunq)
+                $stable(awidunq)   &&
+                $stable(awuser)
             );
     endproperty : p_aw_hold_payload_until_handshake
     assert property (p_aw_hold_payload_until_handshake)

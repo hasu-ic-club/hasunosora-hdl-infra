@@ -22,12 +22,14 @@
 // AUTHOR:    Onodera Tsusaki
 // EMAIL:     apertureelectronic@outlook.com
 //-----------------------------------------------------------------------
-// RELEASE VERSION:     0.1a0
-// VERSION DESCRIPTION: Initial version
+// RELEASE VERSION:     1.0
+// VERSION DESCRIPTION: Stable Release Edition
 //-----------------------------------------------------------------------
 // RELEASES:
 // VERSION    AUTHOR        RELEASE DATE  DESCRIPTION
-// 0.1a0      O. Tsusaki    2025/09       Initial version
+// 0.1a0      O. Tsusaki    2025/09       Inital version
+// 1.0        O. Tsusaki    2026/12/7     Stable Release Edition
+//                                        - Fix the index out-of-range compile error
 //-----------------------------------------------------------------------
 // PURPOSE:
 //  Paramaterized shift register (SFR) for CE chain
@@ -83,9 +85,11 @@ ce_chain_sfr_inst (
     .dout   (ce_tap       )
 );
 
+assign ce_out[0] = ce;
+
 `GENERATE_START
-for (idx = 0; idx <= LATENCY; idx++) begin : ce_tap_out
-    assign ce_out[idx] = (idx == 0) ? ce : ce_tap[idx - 1];
+for (idx = 1; idx <= LATENCY; idx++) begin : ce_tap_out
+    assign ce_out[idx] = ce_tap[idx - 1];
 end : ce_tap_out
 `GENERATE_END
 

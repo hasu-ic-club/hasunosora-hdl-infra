@@ -22,8 +22,8 @@
 # AUTHOR:    Onodera Tsusaki
 # EMAIL:     apertureelectronic@outlook.com
 #-------------------------------------------------------------------------
-# RELEASE VERSION: 0.1a2
-# VERSION DESCRIPTION: First Edition
+# RELEASE VERSION: 1.0
+# VERSION DESCRIPTION: Stable Release Edition
 #-------------------------------------------------------------------------
 # RELEASES:
 # VERSION    AUTHOR        RELEASE DATE  DESCRIPTION
@@ -32,25 +32,30 @@
 #                                        It's a mistake.
 # 0.1a2      O. Tsusaki    2025/10/22    Replace -regexp with -filter in 
 #                                        get_ports for more robust matching.
+# 1.0        O. Tsusaki    2026/12/07    Fix cell regex for 1-bit DATA_TYPE and
+#                                        add empty/multi-clock period guards.
 #-------------------------------------------------------------------------
 # PURPOSE: Xilinx constraint for 2-phase clock domain cross for multi-bit data
 #
 #-FHDR--------------------------------------------------------------------
 
-# Get the clock
-set src_clk [get_clocks -quiet -of [get_ports -filter {NAME =~ *src_clk}]]
-set dst_clk [get_clocks -quiet -of [get_ports -filter {NAME =~ *dst_clk}]]
+# Get clocks
+set src_clks [get_clocks -quiet -of [get_ports -quiet -filter {NAME =~ *src_clk}]]
+set dst_clks [get_clocks -quiet -of [get_ports -quiet -filter {NAME =~ *dst_clk}]]
 
-# Get period of the clock
-set src_clk_period [get_property PERIOD $src_clk]
-set dst_clk_period [get_property PERIOD $dst_clk]
+# Get the data-path flip-flops (supports 1-bit logic, vectors, and packed structs)
+set src_dffs [get_cells -quiet -hier -filter {IS_SEQUENTIAL} -regexp {^.*src_reg(_reg)?(\[.*\])?$}]
+set dst_dffs [get_cells -quiet -hier -filter {IS_SEQUENTIAL} -regexp {^.*dst_reg(_reg)?(\[.*\])?$}]
 
-# Get the minimal period
-set min_clk_period [expr {min(${src_clk_period}, ${dst_clk_period})}]
+if { [llength $src_clks] > 0 && [llength $dst_clks] > 0 && [llength $src_dffs] > 0 && [llength $dst_dffs] > 0 } {
+    # Get minimum period across all clocks on src_clk and dst_clk
+    set src_clk_period [lindex [lsort -real [get_property -quiet PERIOD $src_clks]] 0]
+    set dst_clk_period [lindex [lsort -real [get_property -quiet PERIOD $dst_clks]] 0]
 
-# Get the data-path flip-flops
-set src_dffs [get_cells -quiet -hier -regexp {^.*src_reg(_reg)?(\[.*\])?\[[0-9]+\]$}]
-set dst_dffs [get_cells -quiet -hier -regexp {^.*dst_reg(_reg)?(\[.*\])?\[[0-9]+\]$}]
+    if { $src_clk_period ne "" && $dst_clk_period ne "" } {
+        set min_clk_period [expr {min(${src_clk_period}, ${dst_clk_period})}]
 
-# Set the max delay to impose a latency limit
-set_max_delay -datapath_only -from ${src_dffs} -to ${dst_dffs} ${min_clk_period}
+        # Set the max delay to impose a latency limit
+        set_max_delay -datapath_only -from ${src_dffs} -to ${dst_dffs} ${min_clk_period}
+    }
+}
