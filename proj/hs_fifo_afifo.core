@@ -12,7 +12,7 @@ filesets:
       - ">=hasunosora:unit:dff_ce:0.1a0"
       - ">=hasunosora:dpath:sfr:0.1a0"
       - ">=hasunosora:cdc:syncer_gray:1.0"
-      - ">=hasunosora:mem:sdpram_dc:0.1a0"
+      - ">=hasunosora:mem:sdpram_2clk:0.1a0"
     files:
       - rtl/fifo/hs_fifo_afifo.sv
     file_type: systemVerilogSource

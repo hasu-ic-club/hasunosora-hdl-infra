@@ -8,7 +8,7 @@ filesets:
       - ">=hasunosora:infra:include:0.1a0"
       - ">=hasunosora:math:basic_pkg:0.1a0"
     files:
-      - rtl/memory/hs_mem_sdpram.sv
+      - rtl/memory/hs_mem_spram.sv
     file_type: systemVerilogSource
 
 targets:
