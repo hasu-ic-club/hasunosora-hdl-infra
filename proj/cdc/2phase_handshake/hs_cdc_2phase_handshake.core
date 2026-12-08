@@ -1,0 +1,36 @@
+CAPI=2:
+# Copyright 2025-2026 Hasunosora IC Design Club
+# Solderpad Hardware License, Version 2.1, see LICENSE.SHL-2.1 for details.
+# SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+name: hasunosora:cdc:2phase_handshake:1.0
+description: 2-Phase clock domain cross for multi-bit data with handshake control
+
+filesets:
+  rtl:
+    depend:
+      - ">=hasunosora:infra:include:0.1a0"
+      - ">=hasunosora:infra:typedefs_pkg:0.1a0"
+      - ">=hasunosora:cdc:syncer:0.1a0"
+      - ">=hasunosora:unit:dff_ce:0.1a0"
+    files:
+      - rtl/hs_cdc_2phase_handshake.sv
+    file_type: systemVerilogSource
+  xdc:
+    files:
+      - constraint/xilinx/hs_cdc_2phase_handshake.xdc
+    file_type: xdc
+  xtcl:
+    files:
+      - script/xilinx/hs_cdc_2phase_handshake_xilinx.tcl
+    file_type: tclSource
+
+targets:
+  default: &default
+    filesets:
+      - rtl
+      - "tool_vivado ? (xdc)"
+      - "tool_vivado ? (xtcl)"
+  synth:
+    <<: *default
+    toplevel: hs_cdc_2phase_handshake
+    default_tool: vivado

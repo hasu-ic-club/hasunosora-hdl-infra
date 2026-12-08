@@ -5,7 +5,7 @@
 **A modular, type-generic SystemVerilog RTL infrastructure library for FPGA & ASIC design.**
 
 [![License: SHL-2.1](https://img.shields.io/badge/License-SHL--2.1-blue.svg)](LICENSE.SHL-2.1)
-[![Language: SystemVerilog](https://img.shields.io/badge/Language-SystemVerilog-informational.svg)](proj/rtl)
+[![Language: SystemVerilog](https://img.shields.io/badge/Language-SystemVerilog-informational.svg)](proj)
 [![Package Manager: FuseSoC](https://img.shields.io/badge/FuseSoC-CAPI2-success.svg)](https://github.com/olofk/fusesoc)
 [![Components](https://img.shields.io/badge/Components-42%20Cores-brightgreen.svg)](COMPONENTS.md)
 
@@ -163,22 +163,18 @@ fusesoc --cores-root=proj run --target=sim hasunosora:fifo:sfifo
 
 ```text
 hasunosora-hdl-infra/
-├── proj/
-│   ├── rtl/                  # Synthesizable SystemVerilog RTL grouped by category
-│   │   ├── arithmetic/
-│   │   ├── cdc/
-│   │   ├── datapath/
-│   │   ├── fifo/
-│   │   ├── interface/
-│   │   ├── memory/
-│   │   └── unit/
-│   ├── if/                   # SystemVerilog bus interfaces (AXI5, AXI5-Lite, AXIS)
-│   ├── pkg/                  # Shared typedef, math, and verification packages
-│   ├── include/              # Global compatibility header (hs_ifr_global.svh)
-│   ├── constraint/xilinx/    # Scoped Xilinx/Vivado XDC timing constraints
-│   ├── script/xilinx/        # Vivado Tcl scripts setting SCOPED_TO_REF & order
-│   ├── tb/                   # Testbenches (UVM environments & SVA checkers)
-│   └── *.core                # Per-component FuseSoC (CAPI2) core descriptors
+├── proj/                     # FuseSoC cores organized by <library>/<name>/
+│   ├── arith/                # Arithmetic primitives (gray convert, adders, minimizers)
+│   ├── bus/                  # AMBA interfaces, typedef packages, and wire-to-if bridges
+│   ├── cdc/                  # Clock-domain crossing synchronizers and handshakes
+│   ├── dpath/                # Datapath primitives (shift registers, CE chains, skid buffer)
+│   ├── fifo/                 # Synchronous and asynchronous FIFOs (RTL, constraints, TB)
+│   ├── infra/                # Global compatibility header & shared typedef packages
+│   ├── math/                 # Compile-time math helper package
+│   ├── mem/                  # Parameterized RAM primitives (SPRAM, SDPRAM, DPRAM, TDPRAM)
+│   ├── tb/                   # Shared simulation-only testbench helper packages
+│   ├── unit/                 # Basic building blocks (DFF variants, edge detector, reset sync)
+│   └── verify/               # Verification utility packages (lambda & functional helpers)
 ├── COMPONENTS.md             # Full component catalog (versions, RTL/TB status)
 ├── LICENSE                   # Apache License, Version 2.0
 ├── LICENSE.SHL-2.1           # Solderpad Hardware License, Version 2.1
@@ -189,7 +185,7 @@ hasunosora-hdl-infra/
 
 ## Tool Compatibility & Macros
 
-Every RTL file includes `proj/include/hs_ifr_global.svh`, which provides four lightweight macros to balance strict modern SystemVerilog hygiene with compatibility across simulators and synthesis tools:
+Every RTL file includes `proj/infra/include/include/hs_ifr_global.svh`, which provides four lightweight macros to balance strict modern SystemVerilog hygiene with compatibility across simulators and synthesis tools:
 
 | Macro | Default Expansion | Override Switch | Purpose |
 | --- | --- | --- | --- |

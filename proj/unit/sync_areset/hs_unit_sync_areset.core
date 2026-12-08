@@ -1,0 +1,30 @@
+CAPI=2:
+# Copyright 2025-2026 Hasunosora IC Design Club
+# Solderpad Hardware License, Version 2.1, see LICENSE.SHL-2.1 for details.
+# SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+name: hasunosora:unit:sync_areset:1.0
+description: Synchronized Asynchronous Reset (Asynchronous Reset w/ Synchronized Release)
+
+filesets:
+  rtl:
+    depend:
+      - ">=hasunosora:infra:include:0.1a0"
+    files:
+      - rtl/hs_unit_sync_areset.sv
+    file_type: systemVerilogSource
+  xdc:
+    files:
+      - constraint/xilinx/hs_unit_sync_areset.xdc
+    file_type: xdc
+  xtcl:
+    files:
+      - script/xilinx/hs_unit_sync_areset_xilinx.tcl
+    file_type: tclSource
+
+targets:
+  default: &default
+    filesets:
+      - rtl
+      - "tool_vivado ? (xdc)"
+      - "tool_vivado ? (xtcl)"
+

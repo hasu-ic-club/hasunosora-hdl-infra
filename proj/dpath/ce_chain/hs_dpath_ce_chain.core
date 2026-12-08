@@ -1,0 +1,21 @@
+CAPI=2:
+# Copyright 2025-2026 Hasunosora IC Design Club
+# Solderpad Hardware License, Version 2.1, see LICENSE.SHL-2.1 for details.
+# SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+name: hasunosora:dpath:ce_chain:1.0
+description: Paramaterized shift register (SFR) for CE chain
+
+filesets:
+  rtl:
+    depend:
+      - ">=hasunosora:infra:include:0.1a0"
+      - ">=hasunosora:dpath:sfr_ce_tap:0.1a0"
+    files:
+      - rtl/hs_dpath_ce_chain.sv
+    file_type: systemVerilogSource
+
+targets:
+  default:
+    filesets:
+      - rtl
+
