@@ -1,4 +1,7 @@
 CAPI=2:
+# Copyright 2025-2026 Hasunosora IC Design Club
+# Solderpad Hardware License, Version 2.1, see LICENSE.SHL-2.1 for details.
+# SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 name: hasunosora:mem:spram_asyncrd:1.0
 description: Single-port RAM (1WR) w/ Latency = 0 (Asynchronous Read)
 

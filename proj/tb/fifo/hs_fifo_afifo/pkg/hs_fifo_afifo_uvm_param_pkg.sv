@@ -1,22 +1,12 @@
 //+FHDR--------------------------------------------------------------------
-// Copyright (C) 2025 Hasunosora IC Design Club
-// MIT License
-// Permission is hereby granted, free of charge, to any person obtaining a 
-// copy of this design and associated documentation files (the “Design”), 
-// to deal in the Design without restriction, including without limitation 
-// the rights to use, copy, modify, merge, publish, distribute, sublicense, 
-// and/or sell copies of the Design, and to permit persons to whom the 
-// Design is furnished to do so, subject to the following conditions:
-// The above copyright notice and this permission notice shall be included 
-// in all copies or substantial portions of the Design.
+// Copyright 2025-2026 Hasunosora IC Design Club
+// SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 //
-// THE DESIGN IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, 
-// EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF 
-// MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. 
-// IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, 
-// DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, 
-// TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE 
-// DESIGN OR THE USE OR OTHER DEALINGS IN THE DESIGN.
+// Licensed under the Solderpad Hardware License v 2.1 (the "License");
+// you may not use this file except in compliance with the License, or,
+// at your option, the Apache License version 2.0.
+// You may obtain a copy of the License at
+// https://solderpad.org/licenses/SHL-2.1/
 //-------------------------------------------------------------------------
 // FILE NAME: hs_fifo_afifo_uvm_param_pkg.sv
 // AUTHOR:    Onodera Tsusaki

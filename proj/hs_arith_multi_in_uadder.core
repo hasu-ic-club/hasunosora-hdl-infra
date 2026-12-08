@@ -1,4 +1,7 @@
 CAPI=2:
+# Copyright 2025-2026 Hasunosora IC Design Club
+# Solderpad Hardware License, Version 2.1, see LICENSE.SHL-2.1 for details.
+# SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 name: hasunosora:arith:multi_in_uadder:1.0
 description: Multiple input unsigned adder
 

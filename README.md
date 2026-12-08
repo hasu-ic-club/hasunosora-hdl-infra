@@ -4,7 +4,7 @@
 
 **A modular, type-generic SystemVerilog RTL infrastructure library for FPGA & ASIC design.**
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: SHL-2.1](https://img.shields.io/badge/License-SHL--2.1-blue.svg)](LICENSE.SHL-2.1)
 [![Language: SystemVerilog](https://img.shields.io/badge/Language-SystemVerilog-informational.svg)](proj/rtl)
 [![Package Manager: FuseSoC](https://img.shields.io/badge/FuseSoC-CAPI2-success.svg)](https://github.com/olofk/fusesoc)
 [![Components](https://img.shields.io/badge/Components-42%20Cores-brightgreen.svg)](COMPONENTS.md)
@@ -31,7 +31,7 @@ Whether you are **learning digital design**, **prototyping on an FPGA**, or **bu
   - Multi-mode handshake pipeline (`hs_dpath_skid_buffer`) trading off throughput vs. area/timing.
   - AMBA AXI5-Full, AXI5-Lite, and AXI4-Stream SystemVerilog interfaces with built-in SVA protocol assertions and wire-to-interface adapters.
 - **Cross-Tool Portability**: Compile-time compatibility macros in `hs_ifr_global.svh` enforce strict linting (`default_nettype none`) while remaining easy to adapt to older simulators and synthesis tools.
-- **Permissive MIT License**: Free for academic, personal, and commercial use.
+- **Permissive Hardware License (SHL-2.1)**: Licensed under the Solderpad Hardware License v2.1 (Apache-2.0 wraparound) — free for academic, personal, and commercial use.
 
 ---
 
@@ -180,7 +180,8 @@ hasunosora-hdl-infra/
 │   ├── tb/                   # Testbenches (UVM environments & SVA checkers)
 │   └── *.core                # Per-component FuseSoC (CAPI2) core descriptors
 ├── COMPONENTS.md             # Full component catalog (versions, RTL/TB status)
-├── LICENSE                   # MIT License
+├── LICENSE                   # Apache License, Version 2.0
+├── LICENSE.SHL-2.1           # Solderpad Hardware License, Version 2.1
 └── README.md
 ```
 
@@ -242,4 +243,9 @@ Parts of the FIFO and handshake pipeline designs were inspired by the excellent 
 
 ## License
 
-This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for full details.
+Unless otherwise noted, all hardware designs, RTL sources, constraints, and scripts in this repository are licensed under the **Solderpad Hardware License, Version 2.1** (`Apache-2.0 WITH SHL-2.1`).
+
+- See [LICENSE.SHL-2.1](./LICENSE.SHL-2.1) for the Solderpad Hardware License v2.1 terms.
+- See [LICENSE](./LICENSE) for the underlying Apache License, Version 2.0 terms.
+
+At your option, you may also treat this work as licensed under the standard Apache License, Version 2.0.
