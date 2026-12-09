@@ -85,9 +85,9 @@ import hs_ifr_misc_typedefs_pkg::*;
 typedef logic [STROBE_WIDTH - 1:0] strobe_t;
 
 typedef enum logic[1:0] {
-    STATE_WAIT_FOR_IVALID,
+    STATE_WAIT_FOR_I_VALID,
     STATE_FULL_HANDSHAKE,
-    STATE_WAIT_FOR_OREADY
+    STATE_WAIT_FOR_O_READY
 } state_e;
 
 logic out_valid_int;
@@ -120,7 +120,7 @@ if ((FULL_THROUGHPUT == BOOL_TRUE) && (CTRL_PIPE == BOOL_TRUE) && (DATA_PIPE == 
 
     always_ff @(posedge clk) begin : out_buffer
         case (state)
-            STATE_WAIT_FOR_IVALID : begin
+            STATE_WAIT_FOR_I_VALID : begin
                 if (in_valid && in_ready_int) begin
                     out_data   <= in_data;
                     out_last   <= in_last;
@@ -135,13 +135,14 @@ if ((FULL_THROUGHPUT == BOOL_TRUE) && (CTRL_PIPE == BOOL_TRUE) && (DATA_PIPE == 
                     out_strobe <= in_strobe;
                 end
             end
-            STATE_WAIT_FOR_OREADY: begin
+            STATE_WAIT_FOR_O_READY: begin
                 if (out_ready) begin
                     out_last   <= in_last_buf;
                     out_data   <= in_data_buf;
                     out_strobe <= in_strobe_buf;
                 end
             end
+            default: ;
         endcase
     end : out_buffer
 
@@ -150,11 +151,11 @@ if ((FULL_THROUGHPUT == BOOL_TRUE) && (CTRL_PIPE == BOOL_TRUE) && (DATA_PIPE == 
             in_ready_int  <= '0;
             out_valid_int <= '0;
 
-            state         <= STATE_WAIT_FOR_IVALID;
+            state         <= STATE_WAIT_FOR_I_VALID;
         end
         else begin
             case (state)
-                STATE_WAIT_FOR_IVALID: begin
+                STATE_WAIT_FOR_I_VALID: begin
                     in_ready_int <= '1;
 
                     if (in_valid && in_ready_int) begin
@@ -167,17 +168,17 @@ if ((FULL_THROUGHPUT == BOOL_TRUE) && (CTRL_PIPE == BOOL_TRUE) && (DATA_PIPE == 
                         // Only output transaction happens, disable output next cycle
                         out_valid_int <= '0;
 
-                        state         <= STATE_WAIT_FOR_IVALID;
+                        state         <= STATE_WAIT_FOR_I_VALID;
                     end
                     else if (in_valid && !out_ready) begin
                         // Only input transaction happens, un-allow next input cycle
                         // And go to the wait for ready state
                         in_ready_int  <= '0;
 
-                        state         <= STATE_WAIT_FOR_OREADY;
+                        state         <= STATE_WAIT_FOR_O_READY;
                     end
                 end
-                STATE_WAIT_FOR_OREADY: begin
+                STATE_WAIT_FOR_O_READY: begin
                     if (out_ready) begin
                         // The output goes ready, copy buffered data to it
                         in_ready_int  <= '1;
@@ -186,6 +187,7 @@ if ((FULL_THROUGHPUT == BOOL_TRUE) && (CTRL_PIPE == BOOL_TRUE) && (DATA_PIPE == 
                         state         <= STATE_FULL_HANDSHAKE;
                     end
                 end
+                default: state <= STATE_WAIT_FOR_I_VALID; // Never been here
             endcase
         end
     end
@@ -290,28 +292,28 @@ else if ((CTRL_PIPE == BOOL_TRUE) && (DATA_PIPE == BOOL_FALSE)) begin : no_dp
             in_ready_int  <= '0;
             out_valid_int <= '0;
 
-            state         <= STATE_WAIT_FOR_IVALID;
+            state         <= STATE_WAIT_FOR_I_VALID;
         end
         else begin
             case (state)
-                STATE_WAIT_FOR_IVALID: begin
+                STATE_WAIT_FOR_I_VALID: begin
                     in_ready_int <= '0;
 
                     // Proceed to output the input data, but only if we are not waiting for a pop
                     // of the previous input
                     if (in_valid && !in_ready_int) begin
                         out_valid_int <= '1;
-                        state         <= STATE_WAIT_FOR_OREADY;
+                        state         <= STATE_WAIT_FOR_O_READY;
                     end
                 end
-                STATE_WAIT_FOR_OREADY: begin
+                STATE_WAIT_FOR_O_READY: begin
                     if (out_ready) begin
                         in_ready_int  <= '1;
                         out_valid_int <= '0;
-                        state         <= STATE_WAIT_FOR_IVALID;
+                        state         <= STATE_WAIT_FOR_I_VALID;
                     end
                 end
-                default: state   <= STATE_WAIT_FOR_IVALID;
+                default: state   <= STATE_WAIT_FOR_I_VALID;
             endcase
         end
     end : no_dp_ctrl_path
