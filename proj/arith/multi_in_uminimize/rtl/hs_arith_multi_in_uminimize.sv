@@ -12,17 +12,20 @@
 // AUTHOR:    Onodera Tsusaki
 // EMAIL:     apertureelectronic@outlook.com
 //-------------------------------------------------------------------------
-// RELEASE VERSION: 1.0
-// VERSION DESCRIPTION: Stable Release Edition
+// RELEASE VERSION: 1.1
+// VERSION DESCRIPTION: Stable Release Edition, lint fix
 //-------------------------------------------------------------------------
 // RELEASES:
 // VERSION    AUTHOR        RELEASE DATE  DESCRIPTION
 // 0.1a0      O. Tsusaki    2025/9/9      First Edition
 // 1.0        O. Tsusaki    2026/12/7     Stable Release Edition
-//                                        - Fix data lost problem, X problem 
+//                                        - Fix data lost problem, X problem
 //                                          when INPUT_NUM is not a power of 2
+// 1.1        O. Tsusaki    2026/12/9     Fix some lint problems.
+//                                        Use local signal in generate loop
+//                                        instead of using global 2D-array signal.
 //-------------------------------------------------------------------------
-// PURPOSE: Get the value and index of minimum (unsigned) 
+// PURPOSE: Get the value and index of minimum (unsigned)
 //          item from multiple inputs.
 //          Note: If multiple elements share the minimum value, the core
 //                arbitrarily selects the index of one of them.
@@ -39,11 +42,11 @@
 
 // Get the value and index of minimum (unsigned) item from multiple inputs
 module hs_arith_multi_in_uminimize
-    import hs_ifr_misc_typedefs_pkg::bool_e;
+import hs_ifr_misc_typedefs_pkg::*;
 #(
     parameter  int    DATA_WIDTH      = 32,
     parameter  int    INPUT_NUM       = 4,
-    parameter  bool_e ENABLE_AUX_PATH = hs_ifr_misc_typedefs_pkg::BOOL_TRUE,
+    parameter  bool_e ENABLE_AUX_PATH = BOOL_TRUE,
     parameter  type   AUX_DATA_TYPE   = logic,
 
     `LP_MODULE int    INDEX_WIDTH     = $clog2(INPUT_NUM)
@@ -60,7 +63,7 @@ module hs_arith_multi_in_uminimize
 );
 
 
-genvar                                  lvl, index;
+genvar               lvl, index;
 
 typedef struct packed
 {
@@ -70,70 +73,69 @@ typedef struct packed
 
 typedef logic [DATA_WIDTH - 1:0] data_t;
 
-localparam       int MIN2_LEVEL                                         = $clog2(INPUT_NUM);
-localparam       int INPUT_NUM_UPCEIL                                   = 2 ** MIN2_LEVEL;
-
-
-data_t               result          [MIN2_LEVEL + 1][INPUT_NUM_UPCEIL];
-min_aux_bundle_s     result_aux      [MIN2_LEVEL + 1][INPUT_NUM_UPCEIL];
-logic                result_valid    [MIN2_LEVEL + 1][INPUT_NUM_UPCEIL];
+localparam       int MIN2_LEVEL       = $clog2(INPUT_NUM);
+localparam       int INPUT_NUM_UPCEIL = 2 ** MIN2_LEVEL;
 
 `GENERATE_START
-for (index = 0; index < INPUT_NUM_UPCEIL; index++) begin : min_inputs
-    if (index < INPUT_NUM) begin : min_input_in_range
-        assign result[0][index]              = din[index];
-        assign result_aux[0][index].idx      = INDEX_WIDTH'(index);
-        assign result_aux[0][index].aux_data = aux_din[index];
-        assign result_valid[0][index]        = valid[index];
-    end : min_input_in_range
-    else begin : min_input_padding
-        assign result[0][index]              = '0;
-        assign result_aux[0][index].idx      = INDEX_WIDTH'(index);
-        assign result_aux[0][index].aux_data = '0;
-        assign result_valid[0][index]        = '0;
-    end : min_input_padding
-end : min_inputs
+for (lvl = 0; lvl <= MIN2_LEVEL; lvl++) begin : g_min_levels
+    localparam int STAGE_WIDTH = INPUT_NUM_UPCEIL >> lvl;
+
+    data_t           stage_val [STAGE_WIDTH];
+    min_aux_bundle_s stage_aux [STAGE_WIDTH];
+    logic            stage_valid [STAGE_WIDTH];
+
+    if (lvl == 0) begin : g_stage_in
+        for (index = 0; index < INPUT_NUM_UPCEIL; index++) begin : g_min_inputs
+            if (index < INPUT_NUM) begin : g_min_input_in_range
+                assign stage_val[index]          = din[index];
+                assign stage_aux[index].idx      = INDEX_WIDTH'(index);
+                assign stage_aux[index].aux_data = aux_din[index];
+                assign stage_valid[index]        = valid[index];
+            end : g_min_input_in_range
+            else begin : g_min_input_padding
+                assign stage_val[index]          = '0;
+                assign stage_aux[index].idx      = INDEX_WIDTH'(index);
+                assign stage_aux[index].aux_data = '0;
+                assign stage_valid[index]        = '0;
+            end : g_min_input_padding
+        end : g_min_inputs
+    end : g_stage_in
+    else begin : g_stage_min
+        for (index = 0; index < STAGE_WIDTH; index++) begin : g_min_level
+            hs_arith_dual_in_uminimize #(
+                .DATA_WIDTH     (DATA_WIDTH      ),
+                .ENABLE_AUX_PATH(BOOL_TRUE       ),
+                .AUX_DATA_TYPE  (min_aux_bundle_s)
+            )
+            d_in_min_inst
+            (
+                .din0            (g_min_levels[lvl - 1].stage_val[index]                ),
+                .din1            (g_min_levels[lvl - 1].stage_val[index + STAGE_WIDTH]  ),
+                .din0_valid      (g_min_levels[lvl - 1].stage_valid[index]              ),
+                .din1_valid      (g_min_levels[lvl - 1].stage_valid[index + STAGE_WIDTH]),
+                .aux_din0        (g_min_levels[lvl - 1].stage_aux[index]                ),
+                .aux_din1        (g_min_levels[lvl - 1].stage_aux[index + STAGE_WIDTH]  ),
+                .minimal_value   (stage_val[index]                                      ),
+                .minimal_aux_data(stage_aux[index]                                      ),
+                .minimal_index   (                                                      ),
+                .minimal_valid   (stage_valid[index]                                    )
+            );
+        end : g_min_level
+    end : g_stage_min
+end : g_min_levels
 `GENERATE_END
 
-`GENERATE_START
-for (lvl = 0; lvl < MIN2_LEVEL; lvl++) begin : min_levels
-    for (index = 0; index < INPUT_NUM_UPCEIL / (2 ** (lvl + 1)); index++) begin : min_level
-
-        // Use the dual-input minimizer to get the minimal value
-        // The auxiliary path is used for passing the index and user's auxiliary data
-
-        hs_arith_dual_in_uminimize #(.DATA_WIDTH     (DATA_WIDTH      ),
-            .ENABLE_AUX_PATH(hs_ifr_misc_typedefs_pkg::BOOL_TRUE          ),
-            .AUX_DATA_TYPE  (min_aux_bundle_s)
-        )
-        d_in_min_inst
-        (
-            .din0            (result[lvl][index]                                            ),
-            .din1            (result[lvl][index + INPUT_NUM_UPCEIL / (2 ** (lvl + 1))]      ),
-            .din0_valid      (result_valid[lvl][index]                                      ),
-            .din1_valid      (result_valid[lvl][index + INPUT_NUM_UPCEIL / (2 ** (lvl + 1))]),
-            .aux_din0        (result_aux[lvl][index]                                        ),
-            .aux_din1        (result_aux[lvl][index + INPUT_NUM_UPCEIL / (2 ** (lvl + 1))]  ),
-            .minimal_value   (result[lvl + 1][index]                                        ),
-            .minimal_aux_data(result_aux[lvl + 1][index]                                    ),
-            .minimal_index   (                                                              ),
-            .minimal_valid   (result_valid[lvl + 1][index]                                  )
-        );
-    end : min_level
-end : min_levels
-`GENERATE_END
-
-assign minimal_index    = result_aux[MIN2_LEVEL][0].idx;
-assign minimal_value    = result[MIN2_LEVEL][0];
-assign minimal_valid    = result_valid[MIN2_LEVEL][0];
+assign minimal_index = g_min_levels[MIN2_LEVEL].stage_aux[0].idx;
+assign minimal_value = g_min_levels[MIN2_LEVEL].stage_val[0];
+assign minimal_valid = g_min_levels[MIN2_LEVEL].stage_valid[0];
 
 `GENERATE_START
-if (ENABLE_AUX_PATH == hs_ifr_misc_typedefs_pkg::BOOL_TRUE) begin : enable_aux_path
-    assign minimal_aux_data = result_aux[MIN2_LEVEL][0].aux_data;
-end : enable_aux_path
-else begin : disable_aux_path
+if (ENABLE_AUX_PATH == BOOL_TRUE) begin : g_enable_aux_path
+    assign minimal_aux_data = g_min_levels[MIN2_LEVEL].stage_aux[0].aux_data;
+end : g_enable_aux_path
+else begin : g_disable_aux_path
     assign minimal_aux_data = '0;
-end : disable_aux_path
+end : g_disable_aux_path
 `GENERATE_END
 
 endmodule : hs_arith_multi_in_uminimize

@@ -12,8 +12,8 @@
 // AUTHOR:    Onodera Tsusaki
 // EMAIL:     apertureelectronic@outlook.com
 //-------------------------------------------------------------------------
-// RELEASE VERSION: 1.0
-// VERSION DESCRIPTION: Stable Release Edition
+// RELEASE VERSION: 1.1
+// VERSION DESCRIPTION: Stable Release Edition, lint fix
 //-------------------------------------------------------------------------
 // RELEASES:
 // VERSION    AUTHOR        RELEASE DATE  DESCRIPTION
@@ -23,6 +23,7 @@
 //                                        - Fix wrong result of 'is_pow2', 'ceil_div',
 //                                          'gcd', 'lcm' function on some
 //                                          special input.
+// 1.1        O. Tsusaki    2026/12/9     Fix some lint problems.
 //-------------------------------------------------------------------------
 // PURPOSE: Basic math functions package
 //
@@ -69,12 +70,12 @@ package hs_math_basic_pkg;
         automatic longint a = (arg_x < 0) ? -longint'(arg_x) : longint'(arg_x);
         automatic longint b = (arg_y < 0) ? -longint'(arg_y) : longint'(arg_y);
         if (a == 0 || b == 0) return 0;
-        return int'((a / gcd(arg_x, arg_y)) * b);
+        return int'((a / longint'(gcd(arg_x, arg_y))) * b);
     endfunction : lcm
 
     // Get ceil(dividend / divisor)
     function automatic int ceil_div(int dividend, int divisor);
-        automatic int sign = ((dividend > 0) && (divisor < 0)) || ((dividend < 0) && (divisor > 0));
+        automatic bit sign     = ((dividend > 0) && (divisor < 0)) || ((dividend < 0) && (divisor > 0));
 
         automatic int quotient = dividend / divisor;
         automatic int revised  = quotient * divisor;
@@ -86,24 +87,24 @@ package hs_math_basic_pkg;
             return (revised != dividend) ? quotient + 1 : quotient;
         end
     endfunction
-    
+
     // Return 1 if the value is a power of 2
     function automatic bit is_pow2(int value);
         if (value <= 0) begin
             return 0;
         end
 
-        return ((value) & (value - 1)) == 0; 
+        return ((value) & (value - 1)) == 0;
     endfunction : is_pow2
-    
-    // Return the minimum power of 2 number greater than value 
+
+    // Return the minimum power of 2 number greater than value
     function automatic int ceil_to_nxt_pow2(int value);
-        automatic int bits = $clog2(value); 
+        automatic int bits = $clog2(value);
 
         if (value <= 1) return 1;
         if (is_pow2(value)) return value;
-        
-        return 2 ** bits;
+
+        return (2 ** bits);
     endfunction : ceil_to_nxt_pow2
 
     // Return the maximum value of arguments
@@ -111,7 +112,7 @@ package hs_math_basic_pkg;
         if (arg_x > arg_y) return arg_x;
         else               return arg_y;
     endfunction : max
-    
+
     // Return the minimum value of arguments
     function automatic int min(int arg_x, int arg_y);
         if (arg_x < arg_y) return arg_x;

@@ -12,12 +12,15 @@
 // AUTHOR:    Onodera Tsusaki
 // EMAIL:     apertureelectronic@outlook.com
 //-------------------------------------------------------------------------
-// RELEASE VERSION: 0.1a0
-// VERSION DESCRIPTION: First Edition
+// RELEASE VERSION: 1.1
+// VERSION DESCRIPTION: Stable Release Edition, lint fix
 //-------------------------------------------------------------------------
 // RELEASES:
 // VERSION    AUTHOR        RELEASE DATE  DESCRIPTION
 // 0.1a0      O. Tsusaki    2025/9/26     First Edition
+// 1.1        O. Tsusaki    2026/12/9     Fix some lint problems.
+//                                        Use prefix reduce XOR instead of
+//                                        using cvt_buffer tree
 //-------------------------------------------------------------------------
 // PURPOSE: Combinational binary-Gray converter (forward/reverse)
 //
@@ -46,22 +49,16 @@ import hs_ifr_misc_typedefs_pkg::*;
 );
 
 `GENERATE_START
-if (REVERSE == BOOL_FALSE) begin : bin_gray_cvt
-    assign dout = din ^ (din >> 1);
-end : bin_gray_cvt
-else begin : gray_bin_cvt
+if (REVERSE == BOOL_FALSE) begin : g_bin_gray_cvt
+    assign dout                  = din ^ (din >> 1);
+end : g_bin_gray_cvt
+else begin : g_gray_bin_cvt
     genvar idx;
-    
-    logic [WIDTH - 1:0] cvt_buffer;
-    
-    assign cvt_buffer[WIDTH - 1] = din[WIDTH - 1];
-    
-    for (idx = WIDTH - 2; idx >= 0; idx--) begin : rev_cvt_loop
-        assign cvt_buffer[idx] = cvt_buffer[idx + 1] ^ din[idx];
-    end : rev_cvt_loop
-    
-    assign dout = cvt_buffer;
-end : gray_bin_cvt
+
+    for (idx = 0; idx < WIDTH; idx++) begin : g_rev_cvt_loop
+        assign dout[idx] = ^din[WIDTH - 1:idx];
+    end : g_rev_cvt_loop
+end : g_gray_bin_cvt
 `GENERATE_END
 
 endmodule : hs_arith_binary_gray_cvt

@@ -12,8 +12,8 @@
 // AUTHOR:    Onodera Tsusaki
 // EMAIL:     apertureelectronic@outlook.com
 //-----------------------------------------------------------------------
-// RELEASE VERSION:     1.0
-// VERSION DESCRIPTION: Stable Release Version
+// RELEASE VERSION:     1.1
+// VERSION DESCRIPTION: Stable Release Edition, lint fix
 //-----------------------------------------------------------------------
 // RELEASES:
 // VERSION    AUTHOR        RELEASE DATE  DESCRIPTION
@@ -22,6 +22,7 @@
 //                                        - Add reset value parameter
 //                                          to avoid mis-detection during
 //                                          reset.
+// 1.1        O. Tsusaki    2026/12/9     Fix some lint problems.
 //-----------------------------------------------------------------------
 // PURPOSE:
 //  Synchronized Edge Detector
@@ -73,15 +74,15 @@ lat1_sfr_inst (
 );
 
 `GENERATE_START
-if (EDGE == hs_ifr_misc_typedefs_pkg::EDGE_POSEDGE) begin : posedge_dete
+if (EDGE == hs_ifr_misc_typedefs_pkg::EDGE_POSEDGE) begin : g_posedge_dete
     assign edge_dete = (~sig_dly_1cycle) & signal_in;
-end : posedge_dete
-else if (EDGE == hs_ifr_misc_typedefs_pkg::EDGE_NEGEDGE) begin : negedge_dete
+end : g_posedge_dete
+else if (EDGE == hs_ifr_misc_typedefs_pkg::EDGE_NEGEDGE) begin : g_negedge_dete
     assign edge_dete = sig_dly_1cycle & (~signal_in);
-end : negedge_dete
-else begin : both_dete
+end : g_negedge_dete
+else begin : g_both_dete
     assign edge_dete = sig_dly_1cycle ^ signal_in;
-end : both_dete
+end : g_both_dete
 `GENERATE_END
 
 endmodule : hs_unit_sedge_det

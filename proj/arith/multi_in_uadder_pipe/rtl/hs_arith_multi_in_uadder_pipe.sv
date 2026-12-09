@@ -12,8 +12,8 @@
 // AUTHOR:    Onodera Tsusaki
 // EMAIL:     apertureelectronic@outlook.com
 //-------------------------------------------------------------------------
-// RELEASE VERSION: 1.0
-// VERSION DESCRIPTION: Stable Release Edition
+// RELEASE VERSION: 1.1
+// VERSION DESCRIPTION: Stable Release Edition, lint fix
 //-------------------------------------------------------------------------
 // RELEASES:
 // VERSION    AUTHOR        RELEASE DATE  DESCRIPTION
@@ -22,6 +22,9 @@
 //                                        - Fix the width estimation overflow
 //                                          when data width >= 32-bit
 //                                        - Fix the index out-of-range compile error
+// 1.1        O. Tsusaki    2026/12/9     Fix some lint problems.
+//                                        Use local signal in generate loop
+//                                        instead of using global 2D-array signal.
 //-------------------------------------------------------------------------
 // PURPOSE: Pipelined multiple input unsigned adder
 //
@@ -41,7 +44,7 @@
 
 // Pipelined multiple input unsigned adder
 module hs_arith_multi_in_uadder_pipe
-    import hs_ifr_misc_typedefs_pkg::bool_e;
+import hs_ifr_misc_typedefs_pkg::*;
 #(
     parameter  int    DATA_WIDTH           = 8,
     parameter  int    INPUT_NUM            = 16,
@@ -62,26 +65,26 @@ module hs_arith_multi_in_uadder_pipe
     output logic [OUTPUT_WIDTH - 1:0] dout
 );
 
-localparam int                      ADD2_LEVEL                                          = $clog2(INPUT_NUM);
-localparam int                      REG_SLICE_LEVEL                                     = ADD2_LEVEL / PIPE_INSERT_INTERVAL + (EN_INPUT_REG == hs_ifr_misc_typedefs_pkg::BOOL_TRUE ? 1 : 0);
-localparam int                      INPUT_NUM_UPCEIL                                    = 2 ** ADD2_LEVEL;
-localparam int                      CE_TAP_LENGTH                                       = REG_SLICE_LEVEL == 0 ? 1 : REG_SLICE_LEVEL;
+typedef logic [OUTPUT_WIDTH - 1:0] result_t;
 
-genvar                              lvl, index;
+localparam int ADD2_LEVEL             = $clog2(INPUT_NUM);
+localparam int REG_SLICE_LEVEL        = ADD2_LEVEL / PIPE_INSERT_INTERVAL + (EN_INPUT_REG == BOOL_TRUE ? 1 : 0);
+localparam int INPUT_NUM_UPCEIL       = 2 ** ADD2_LEVEL;
+localparam int CE_TAP_LENGTH          = REG_SLICE_LEVEL == 0 ? 1 : REG_SLICE_LEVEL;
 
-logic                               ce_tap           [CE_TAP_LENGTH];
-logic          [OUTPUT_WIDTH - 1:0] add2_result      [ADD2_LEVEL + 1][INPUT_NUM_UPCEIL];
+genvar         lvl, index;
 
+logic          ce_tap [CE_TAP_LENGTH];
 
 // Clock enable chain
 `GENERATE_START
-if (REG_SLICE_LEVEL == 0) begin : no_ce_needed
+if (REG_SLICE_LEVEL == 0) begin : g_no_ce_needed
     assign ce_tap[0] = 1'b0;
-end : no_ce_needed
-else if (REG_SLICE_LEVEL == 1) begin : no_ce_chain_needed
+end : g_no_ce_needed
+else if (REG_SLICE_LEVEL == 1) begin : g_no_ce_chain_needed
     assign ce_tap[0] = ce;
-end : no_ce_chain_needed
-else begin : ce_chain_config
+end : g_no_ce_chain_needed
+else begin : g_ce_chain_config
     hs_dpath_ce_chain
     #(
         .LATENCY(REG_SLICE_LEVEL - 1)
@@ -93,52 +96,56 @@ else begin : ce_chain_config
         .ce     (ce     ),
         .ce_out (ce_tap )
     );
-end : ce_chain_config
+end : g_ce_chain_config
 `GENERATE_END
-
 
 // Input register
 `GENERATE_START
-for (index = 0; index < INPUT_NUM_UPCEIL; index++) begin : adder_inputs
-    if (index < INPUT_NUM) begin : adder_input_in_range
-        if (EN_INPUT_REG == hs_ifr_misc_typedefs_pkg::BOOL_TRUE) begin : adder_input_regslice
-            always_ff @(posedge clk) begin
-                if (ce_tap[0]) add2_result[0][index] <= OUTPUT_WIDTH'(din[index]);
-            end
-        end : adder_input_regslice
-        else begin : adder_input_noreg
-            assign add2_result[0][index] = OUTPUT_WIDTH'(din[index]);
-        end : adder_input_noreg
-    end : adder_input_in_range
-    else begin : adder_input_padding
-        assign add2_result[0][index] = 'd0;
-    end : adder_input_padding
-end : adder_inputs
+for (lvl = 0; lvl <= ADD2_LEVEL; lvl++) begin : g_adder_levels
+    localparam int STAGE_WIDTH = INPUT_NUM_UPCEIL >> lvl;
+    logic [OUTPUT_WIDTH - 1:0] stage [STAGE_WIDTH];
 
-// Adder pipeline
-for (lvl = 0; lvl < ADD2_LEVEL; lvl++) begin : adder_levels
-    if ((lvl % PIPE_INSERT_INTERVAL) == (PIPE_INSERT_INTERVAL - 1)) begin : adder_insert_pipe
-        for (index = 0; index < INPUT_NUM_UPCEIL / (2 ** (lvl + 1)); index++) begin : adder_level_pipe
-            localparam int CE_TAP_IDX = (lvl / PIPE_INSERT_INTERVAL) + ((EN_INPUT_REG == hs_ifr_misc_typedefs_pkg::BOOL_TRUE) ? 1 : 0);
+    if (lvl == 0) begin : g_stage_in
+        for (index = 0; index < INPUT_NUM_UPCEIL; index++) begin : g_adder_inputs
+            if (index < INPUT_NUM) begin : g_adder_input_in_range
+                if (EN_INPUT_REG == BOOL_TRUE) begin : g_adder_input_regslice
+                    always_ff @(posedge clk) begin
+                        if (ce_tap[0]) stage[index] <= OUTPUT_WIDTH'(din[index]);
+                    end
+                end : g_adder_input_regslice
+                else begin : g_adder_input_noreg
+                    assign stage[index] = OUTPUT_WIDTH'(din[index]);
+                end : g_adder_input_noreg
+            end : g_adder_input_in_range
+            else begin : g_adder_input_padding
+                assign stage[index] = 'd0;
+            end : g_adder_input_padding
+        end : g_adder_inputs
+    end : g_stage_in
+    else if ((lvl % PIPE_INSERT_INTERVAL) == 0) begin : g_stage_add_pipe
+        for (index = 0; index < STAGE_WIDTH; index++) begin : g_adder_level_pipe
+            localparam int CE_TAP_IDX = ((lvl - 1) / PIPE_INSERT_INTERVAL) + ((EN_INPUT_REG == BOOL_TRUE) ? 1 : 0);
 
             always_ff @(posedge clk) begin
                 if (ce_tap[CE_TAP_IDX]) begin
                     // When we enabled the input register, the CE of the first adder level must be
                     // shift by one clock cycle to ensure the correct result.
-                    add2_result[lvl + 1][index]           <= add2_result[lvl][index] + add2_result[lvl][index + INPUT_NUM_UPCEIL / (2 ** (lvl + 1))];
+                    stage[index] <= g_adder_levels[lvl - 1].stage[index] +
+                        g_adder_levels[lvl - 1].stage[index + STAGE_WIDTH];
                 end
             end
-        end : adder_level_pipe
-    end : adder_insert_pipe
-    else begin : adder_no_insert_pipe
-        for (index = 0; index < INPUT_NUM_UPCEIL / (2 ** (lvl + 1)); index++) begin : adder_level_no_pipe
-            assign add2_result[lvl + 1][index] = add2_result[lvl][index] + add2_result[lvl][index + INPUT_NUM_UPCEIL / (2 ** (lvl + 1))];
-        end : adder_level_no_pipe
-    end : adder_no_insert_pipe
-end : adder_levels
+        end : g_adder_level_pipe
+    end : g_stage_add_pipe
+    else begin : g_stage_add
+        for (index = 0; index < STAGE_WIDTH; index++) begin : g_adder_level_no_pipe
+            assign stage[index] = g_adder_levels[lvl - 1].stage[index] +
+                g_adder_levels[lvl - 1].stage[index + STAGE_WIDTH];
+        end : g_adder_level_no_pipe
+    end : g_stage_add
+end : g_adder_levels
+
 `GENERATE_END
 
-assign dout = add2_result[ADD2_LEVEL][0];
-
+assign dout = g_adder_levels[ADD2_LEVEL].stage[0];
 
 endmodule : hs_arith_multi_in_uadder_pipe

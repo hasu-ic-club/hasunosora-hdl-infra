@@ -12,12 +12,13 @@
 // AUTHOR:    Onodera Tsusaki
 // EMAIL:     apertureelectronic@outlook.com
 //-------------------------------------------------------------------------
-// RELEASE VERSION: 0.1a0
-// VERSION DESCRIPTION: First Edition
+// RELEASE VERSION: 1.1
+// VERSION DESCRIPTION: Stable Release Edition, lint fix
 //-------------------------------------------------------------------------
 // RELEASES:
 // VERSION    AUTHOR        RELEASE DATE  DESCRIPTION
 // 0.1a0      O. Tsusaki    2025/9/9      First Edition
+// 1.1        O. Tsusaki    2026/12/9     Fix some lint problems.
 //-------------------------------------------------------------------------
 // PURPOSE: Get the value and index of minimum (unsigned) item from 2 inputs
 //
@@ -84,12 +85,12 @@ assign minimal_index    = sel;
 assign minimal_value    = sel ? din1 : din0;
 
 `GENERATE_START
-if (ENABLE_AUX_PATH == hs_ifr_misc_typedefs_pkg::BOOL_TRUE) begin : enable_aux_path
+if (ENABLE_AUX_PATH == hs_ifr_misc_typedefs_pkg::BOOL_TRUE) begin : g_enable_aux_path
 assign minimal_aux_data = sel ? aux_din1 : aux_din0;
-end : enable_aux_path
-else begin : disable_aux_path
+end : g_enable_aux_path
+else begin : g_disable_aux_path
 assign minimal_aux_data = '0;
-end : disable_aux_path
+end : g_disable_aux_path
 `GENERATE_END
 
 endmodule : hs_arith_dual_in_uminimize
