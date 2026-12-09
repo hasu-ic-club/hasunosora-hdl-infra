@@ -1,0 +1,30 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "hasunosora-hdl-infra"
+version = "1.0.0"
+description = "Verification and linting environment for Hasunosora HDL Infrastructure"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = [
+    "fusesoc>=2.4.7",
+    "edalize>=0.6.7",
+    "cocotb>=2.0,<2.1",
+    "pytest>=8.0",
+    "pyyaml>=6.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["test/hs_test"]
+sources = ["test"]
+
+[tool.pytest.ini_options]
+addopts = "-ra -v -p hs_test.pytest_plugin"
+testpaths = ["test"]
+markers = [
+    "lint: Static analysis checks (Slang, Verilator, Verible)",
+    "sim: RTL functional simulation via FuseSoC + Edalize + Cocotb",
+]
