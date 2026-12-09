@@ -338,6 +338,10 @@ We warmly welcome contributions from beginners, students, and experienced IC/FPG
 
 If you are new to open-source RTL or unsure where to start, feel free to open a GitHub Issue or Discussion — we are happy to help!
 
+### AI-Assisted Development
+
+This repository actively uses AI agents to assist with verification, documentation, and code review. All AI-generated changes and contents are is thoroughly reviewed, understood, and tested by the maintainers prior to merging. Contributors are welcome to use AI tools as well, provided they review, understand, and verify all submitted artifacts.
+
 ---
 
 ## Acknowledgements
