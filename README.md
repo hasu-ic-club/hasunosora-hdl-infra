@@ -6,8 +6,8 @@
 
 [![License: SHL-2.1](https://img.shields.io/badge/License-SHL--2.1-blue.svg)](LICENSE.SHL-2.1)
 [![Language: SystemVerilog](https://img.shields.io/badge/Language-SystemVerilog-informational.svg)](proj)
-[![Package Manager: FuseSoC](https://img.shields.io/badge/FuseSoC-CAPI2-success.svg)](https://github.com/olofk/fusesoc)
-[![Components](https://img.shields.io/badge/Components-42%20Cores-brightgreen.svg)](COMPONENTS.md)
+[![Package Manager: FuseSoC](https://img.shields.io/badge/Package%20Manager-FuseSoC-success.svg)](https://github.com/olofk/fusesoc)
+[![CI Lint & Sim](https://github.com/hasu-ic-club/hasunosora-hdl-infra/actions/workflows/ci-lint-sim-verilator.yml/badge.svg)](https://github.com/hasu-ic-club/hasunosora-hdl-infra/actions/workflows/ci-lint-sim-verilator.yml)
 
 [Components](COMPONENTS.md) · [Quick Start](#quick-start) · [Verification & Testing](#verification--testing) · [Architecture & Macros](#tool-compatibility--macros) · [FPGA Constraints](#fpga-timing-constraints) · [Contributing](#contributing)
 
