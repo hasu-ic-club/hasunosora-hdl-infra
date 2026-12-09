@@ -107,7 +107,7 @@ package hs_fifo_afifo_uvm_rm_pkg;
                             rd_mon      = fifo_read_mon_tr::type_id::create("rd_mon");
                             rd_mon.data = data_rd.data;
                             rd_mon.last = data_rd.last;
-                            
+
                             ap_rd.write(rd_mon);
 
                             `uvm_info(get_type_name(), $sformatf("RM: (Read) A transaction done. Data=%0h, Last=%0b",
@@ -115,7 +115,7 @@ package hs_fifo_afifo_uvm_rm_pkg;
 
                             pkt_last = data_rd.last;
                         end
-                        while (!pkt_last);     
+                        while (!pkt_last);
                     end
                 end : rd_side
                 forever begin : wr_side

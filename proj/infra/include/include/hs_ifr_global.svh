@@ -34,7 +34,7 @@
 // Some compilers do not recognize the "`default_nettype none" macro,
 // or may give exceptions when set default nettype to none.
 // NOTE: Designer should comment this switch while designing and linting for better
-// code robustness. Only when a specific compiler encounters an error 
+// code robustness. Only when a specific compiler encounters an error
 // for "default_nettype" should it consider turning on this switch for compilation.
 // `define USE_DEFAULT_NETTYPE_WIRE
 `ifdef USE_DEFAULT_NETTYPE_WIRE
@@ -43,7 +43,7 @@
 `define DEFAULT_NETTYPE `default_nettype none
 `endif // USE_DEFAULT_NETTYPE_NONE
 
-// These marco is for some compilers does not supported implicited generate 
+// These marco is for some compilers does not supported implicited generate
 // statements. If so, just de-comment the macro replacement.
 `ifndef USE_EXPLICIT_GENERATE
     `ifndef GENERATE_START
@@ -63,7 +63,7 @@
     `endif
 `endif // USE_EXPLICIT_GENERATE
 
-// This macro is for some compilers does not supported localparam on module 
+// This macro is for some compilers does not supported localparam on module
 // definition. If so, replace "localparam" to "parameter".
 `ifndef DONT_USE_LOCALPARAM_ON_MODULE
     `ifndef LP_MODULE
@@ -76,7 +76,7 @@
 `endif // DONT_USE_LOCALPARAM_ON_MODULE
 
 // This macro is for the synthesis tools to optimize the register
-// in asynchronous mode 
+// in asynchronous mode
 `ifndef ASYNC_REG_HINT
 `define ASYNC_REG_HINT (* ASYNC_REG = "TRUE" *)
 `endif

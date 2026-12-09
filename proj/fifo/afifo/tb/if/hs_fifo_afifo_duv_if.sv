@@ -41,7 +41,7 @@ interface hs_fifo_afifo_duv_if
         input logic dst_clk,
         input logic dst_aresetn
     );
-    
+
     import hs_fifo_afifo_uvm_param_pkg::*;
 
     localparam int                          FIFO_LEVEL_WIDTH = $clog2(FIFO_DEPTH + 1);
@@ -53,14 +53,14 @@ interface hs_fifo_afifo_duv_if
     logic                                   wdrop;
     logic                                   walmost_full;
     logic          [FIFO_LEVEL_WIDTH - 1:0] wlevel;
-    
+
     logic                                   rready;
     logic                                   rvalid;
     DATA_TYPE                               rdata;
     logic                                   rlast;
     logic                                   ralmost_empty;
     logic          [FIFO_LEVEL_WIDTH - 1:0] rlevel;
-    
+
 
     // Clocking
     clocking cb_wr @(posedge src_clk);
@@ -76,7 +76,7 @@ interface hs_fifo_afifo_duv_if
 
         input  wlevel;
     endclocking : cb_wr
-    
+
 
     clocking cb_wr_mon @(posedge src_clk);
         default input #1step output #1step;
@@ -119,7 +119,7 @@ interface hs_fifo_afifo_duv_if
 
     // Read side
     modport rd(clocking cb_rd, clocking cb_rd_mon, input dst_aresetn);
-    
+
     // Assertions for holding after handshake required
     property p_wr_hold;
         @(posedge src_clk) disable iff (!src_aresetn)

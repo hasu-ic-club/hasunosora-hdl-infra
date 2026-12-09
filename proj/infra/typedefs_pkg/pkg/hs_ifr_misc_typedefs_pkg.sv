@@ -38,7 +38,7 @@ package hs_ifr_misc_typedefs_pkg;
         BOOL_FALSE = 0,
         BOOL_TRUE  = 1
     } bool_e;
-    
+
     // 4-state Boolean type
     typedef enum logic {
         LG_BOOL_FALSE   = 1'b0,
@@ -52,18 +52,18 @@ package hs_ifr_misc_typedefs_pkg;
         EDGE_NEGEDGE = 1,
         EDGE_BOTH    = 2
     } edge_e;
-    
+
     // Level type
     typedef enum {
         LEVEL_LOW  = 0,
         LEVEL_HIGH = 1,
         LEVEL_BOTH = 2
     } level_e;
-    
+
     function automatic bit bool_to_bit(bool_e val);
         return val == BOOL_TRUE ? 1 : 0;
     endfunction : bool_to_bit
-    
+
     function automatic bool_e bit_to_bool(bit val);
         return val == 1 ? BOOL_TRUE : BOOL_FALSE;
     endfunction : bit_to_bool

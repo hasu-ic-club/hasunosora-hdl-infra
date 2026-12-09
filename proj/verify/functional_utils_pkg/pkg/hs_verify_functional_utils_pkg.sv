@@ -36,7 +36,7 @@
 // Functional utils for verification
 package hs_verify_functional_utils_pkg;
     import hs_verify_lambda_pkg::*;
-    
+
     // A class can implement the outer product
     // For each item in list A, take every item from list B in turn,
     // pair them together, and create a new object using a custom function.
@@ -45,12 +45,12 @@ package hs_verify_functional_utils_pkg;
             type DATA_TYPE_B = int,
             type DATA_TYPE_R = int
         );
-        
+
         typedef DATA_TYPE_R rtn_type_queue[$];
-        
+
         static function void apply(
                 ref DATA_TYPE_R list_r[$],
-                const ref DATA_TYPE_A list_a[$], 
+                const ref DATA_TYPE_A list_a[$],
                 const ref DATA_TYPE_B list_b[$],
                 input hs_verify_lambda_pkg::lambda_2elem_c#(        DATA_TYPE_A, DATA_TYPE_B, DATA_TYPE_R
                 ) merger);

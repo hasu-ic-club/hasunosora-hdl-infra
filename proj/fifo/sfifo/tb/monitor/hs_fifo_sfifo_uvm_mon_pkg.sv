@@ -70,7 +70,7 @@ package hs_fifo_sfifo_uvm_mon_pkg;
 
             forever begin
                 @(vif.cb_wr);
-  
+
                 if (vif.cb_wr_mon.wvalid_i && vif.cb_wr_mon.wready) begin
                     fifo_write_mon_tr tr      = fifo_write_mon_tr::type_id::create("wr_mon");
 

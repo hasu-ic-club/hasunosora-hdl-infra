@@ -181,7 +181,7 @@ if ((FULL_THROUGHPUT == BOOL_TRUE) && (CTRL_PIPE == BOOL_TRUE) && (DATA_PIPE == 
                     if (out_ready) begin
                         // The output goes ready, copy buffered data to it
                         in_ready_int  <= '1;
-                        
+
                         // Go back to the handshake stage
                         state         <= STATE_FULL_HANDSHAKE;
                     end

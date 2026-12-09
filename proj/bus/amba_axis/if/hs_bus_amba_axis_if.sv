@@ -20,8 +20,8 @@
 // 0.1a0      O. Tsusaki    2025/10/2     First Edition
 // 1.0        O. Tsusaki    2026/12/7     Stable Release
 //                                        - Fix bit-width parameters.
-//                                        - Remove TWAKEUP from handshake 
-//                                          stable assertion. Add a new 
+//                                        - Remove TWAKEUP from handshake
+//                                          stable assertion. Add a new
 //                                          assertion for TWAKEUP holding
 //                                          until handshake occurred.
 //-------------------------------------------------------------------------

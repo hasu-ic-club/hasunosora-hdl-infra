@@ -19,7 +19,7 @@
 // VERSION    AUTHOR        RELEASE DATE  DESCRIPTION
 // 0.1a0      O. Tsusaki    2025/9/27     First Edition
 //-------------------------------------------------------------------------
-// PURPOSE: 
+// PURPOSE:
 //
 //-FHDR--------------------------------------------------------------------
 
@@ -110,7 +110,7 @@ package hs_fifo_afifo_uvm_scb_pkg;
                     `uvm_error(get_type_name(), $sformatf("WR SCB ERROR: %s", exception_why));
                     wside_error++;
                 end
-                
+
                 wside_thread_wait = 1;
             end
         endtask : write_side_scb
@@ -151,7 +151,7 @@ package hs_fifo_afifo_uvm_scb_pkg;
                 why = $sformatf("Drop Signal expected(RM) = %0d, actual(DUV) = %0d", rm_exp.drop, duv_act.drop);
                 return 1;
             end
-            
+
 
             return 0;
         endfunction : write_side_equal_chk

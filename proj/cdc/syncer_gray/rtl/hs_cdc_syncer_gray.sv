@@ -77,7 +77,7 @@ hs_unit_dff #(
     .RESET_VALUE(WIDTH'(0)         ),
     .DATA_TYPE  (logic[WIDTH - 1:0])
 )
-src_gray_dff_inst 
+src_gray_dff_inst
 (
     .clk    (src_clk         ),
     .aresetn(src_aresetn     ),

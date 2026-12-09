@@ -68,7 +68,7 @@ package hs_fifo_sfifo_uvm_test_pkg;
 
         virtual function void report_phase(uvm_phase phase);
             super.report_phase(phase);
-            
+
             `uvm_info(this.get_type_name(), "Test done.", UVM_MEDIUM);
         endfunction : report_phase
 

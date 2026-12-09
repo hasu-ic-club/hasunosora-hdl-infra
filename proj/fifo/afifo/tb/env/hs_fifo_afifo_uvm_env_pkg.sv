@@ -121,5 +121,5 @@ package hs_fifo_afifo_uvm_env_pkg;
             `uvm_info(this.get_type_name(), "UVM components connected.", UVM_MEDIUM);
         endfunction : connect_phase
     endclass : fifo_verify_env
-    
+
 endpackage : hs_fifo_afifo_uvm_env_pkg

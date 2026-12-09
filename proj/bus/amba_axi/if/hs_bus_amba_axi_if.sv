@@ -22,7 +22,7 @@
 //                                        - Fix bit-width parameters.
 //                                        - Add ARSNOOP_WIDTH for arsnoop signal.
 //                                        - Fix width of ruser signal
-//                                        - Remove stable assertion for 
+//                                        - Remove stable assertion for
 //                                          'pending' signals.
 //-------------------------------------------------------------------------
 // PURPOSE: Standard ARM AMBA AXI5-Full interface

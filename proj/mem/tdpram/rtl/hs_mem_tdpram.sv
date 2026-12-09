@@ -20,7 +20,7 @@
 // 0.1a0      O. Tsusaki    2025/09       Initial version
 // 1.0        O. Tsusaki    2026/12/7     Stable Release Edition
 //                                        - Use CE control on RAM read path
-//                                          for both OUTPUT DFF enable and 
+//                                          for both OUTPUT DFF enable and
 //                                          disable.
 //                                        - Fix the address width out-of-range
 //                                          when DATA_DEPTH = 1

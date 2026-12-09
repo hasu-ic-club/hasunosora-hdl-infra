@@ -177,7 +177,7 @@ package hs_fifo_sfifo_uvm_seq_pkg;
 
                 tr = fifo_read_tr::type_id::create("tr");
 
-                `uvm_do_with(tr, {stall_cycle inside {[0:10]}; peek == peek;});  
+                `uvm_do_with(tr, {stall_cycle inside {[0:10]}; peek == peek;});
             end
         endtask : body
     endclass : fifo_package_read_req

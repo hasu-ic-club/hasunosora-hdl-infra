@@ -20,7 +20,7 @@
 // 0.1a0      O. Tsusaki    2025/9/26     First Edition
 // 1.0        O. Tsusaki    2026/12/7     Stable Release Edition
 //                                        - Fix the bug on EN_PEEK_MODE = TRUE
-//                                          The FIFO will lost data during 
+//                                          The FIFO will lost data during
 //                                          no read handshake but set rpeek to 0
 //                                        - Fix the capacity error when
 //                                          EN_OUTPUT_REG = TRUE and FIFO_DEPTH = 2
@@ -31,13 +31,13 @@
 //                                          EN_LAST_SIGNAL = FALSE
 //-------------------------------------------------------------------------
 // PURPOSE: Parameterized Synchronous FIFO
-//          This design referenced the design in 
-//                https://github.com/hdl-modules/hdl-modules. 
-//          I translated the VHDL to SystemVerilog and modify some comments 
-//          and design implementations. I respect and must thank contributors 
-//          of hdl-modules, who provides so beautiful and reliable design in VHDL, 
-//          that I can learn many things from it. 
-// 
+//          This design referenced the design in
+//                https://github.com/hdl-modules/hdl-modules.
+//          I translated the VHDL to SystemVerilog and modify some comments
+//          and design implementations. I respect and must thank contributors
+//          of hdl-modules, who provides so beautiful and reliable design in VHDL,
+//          that I can learn many things from it.
+//
 //          The significant changes is I add read detection logic to provide
 //          the WREADY in packet mode. When the read side handshake occurs w/o
 //          peek, the WREADY should not be de-asserted because there at least
@@ -60,7 +60,7 @@
 // EN_DROP_PACKET   bool_e       If true, user can use 'wdrop' BOOL_FALSE
 //                               port
 // EN_PEEK_MODE     bool_e       If true, use can read words   BOOL_FALSE
-//                               w/o popping from FIFO by use 
+//                               w/o popping from FIFO by use
 //                               the 'rpeek' port
 // EN_OUTPUT_REG    bool_e       Use an extra output register  BOOL_FALSE
 //-FHDR--------------------------------------------------------------------
@@ -626,7 +626,7 @@ else begin : mem_wo_last
         .rdata(ram_rdata),
         .ren  (1'b1     )
     );
-    
+
     // Fix in v1.0, ram_rlast should be driven by const
     assign ram_rlast              = 1'b0;
 end : mem_wo_last

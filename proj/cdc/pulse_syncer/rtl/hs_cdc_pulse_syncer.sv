@@ -105,7 +105,7 @@ pulse_lvl_dff_inst (
     .ce     (pulse_lvl_dff_ce),
     .din    (~pulse_lvl      ),
     .dout   (pulse_lvl       )
-);  
+);
 end : pulse_lvl_dff_fb
 else begin : pulse_lvl_dff_non_fb
 hs_unit_dff_ce #(

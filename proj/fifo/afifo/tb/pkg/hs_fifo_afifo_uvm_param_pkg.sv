@@ -63,12 +63,12 @@ package hs_fifo_afifo_uvm_param_pkg;
     `ifndef UVM_PARAM_EN_DROP_PACKET
     `define UVM_PARAM_EN_DROP_PACKET   0
     `endif
-    
+
 
     `ifndef UVM_PARAM_EN_OUTPUT_REG
     `define UVM_PARAM_EN_OUTPUT_REG    0
     `endif
-    
+
     localparam type   DATA_TYPE        = logic[`UVM_PARAM_DATA_WIDTH - 1:0];
     localparam int    FIFO_DEPTH       = `UVM_PARAM_FIFO_DEPTH;
     localparam int    ALMOST_FULL_LVL  = `UVM_PARAM_ALMOST_FULL_LVL;
