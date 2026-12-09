@@ -1,21 +1,73 @@
-CAPI=2:
-# Copyright 2025-2026 Hasunosora IC Design Club
+CAPI=2: # Copyright 2025-2026 Hasunosora IC Design Club
+
 # Solderpad Hardware License, Version 2.1, see LICENSE.SHL-2.1 for details.
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
-name: hasunosora:arith:binary_gray_cvt:0.1a0
+name: hasunosora:arith:binary_gray_cvt:1.1
 description: Combinational binary-Gray converter (forward/reverse)
 
 filesets:
   rtl:
     depend:
-      - ">=hasunosora:infra:include:0.1a0"
-      - ">=hasunosora:infra:typedefs_pkg:0.1a0"
+    - ">=hasunosora:infra:include:0.1a0"
+    - ">=hasunosora:infra:typedefs_pkg:0.1a0"
     files:
-      - rtl/hs_arith_binary_gray_cvt.sv
+    - rtl/hs_arith_binary_gray_cvt.sv
     file_type: systemVerilogSource
 
-targets:
-  default:
-    filesets:
-      - rtl
+  tb_cocotb:
+    files:
+    - tb/hs_arith_binary_gray_cvt_tb_wrap.sv
+    file_type: systemVerilogSource
 
+parameters:
+  REVERSE:
+    datatype: int
+    default: 0
+    description: 0 for binary-to-Gray, 1 for Gray-to-binary
+    paramtype: vlogparam
+  WIDTH:
+    datatype: int
+    default: 8
+    description: Bit width of din and dout
+    paramtype: vlogparam
+
+targets:
+  default: &default
+    filesets:
+    - rtl
+
+  lint:
+    <<: *default
+    description: Static RTL lint via Verilator
+    flow: lint
+    flow_options:
+      tool: verilator
+      verilator_options:
+      - -Wall
+      - -Wno-PINCONNECTEMPTY
+    toplevel: hs_arith_binary_gray_cvt
+
+  sim:
+    <<: *default
+    description: Multi-simulator Cocotb verification
+    filesets_append:
+    - tb_cocotb
+    flow: sim
+    flow_options:
+      tool: verilator
+      cocotb_module: cocotb_hs_arith_binary_gray_cvt
+      verilator_options:
+      - --timing
+      - -Wall
+      - -Wno-PINCONNECTEMPTY
+      xrun_options:
+      - -timescale
+      - 1ns/1ps
+      vlogan_options:
+      - -timescale=1ns/1ps
+      vcs_options:
+      - -timescale=1ns/1ps
+    parameters:
+    - REVERSE
+    - WIDTH
+    toplevel: hs_arith_binary_gray_cvt_tb_wrap

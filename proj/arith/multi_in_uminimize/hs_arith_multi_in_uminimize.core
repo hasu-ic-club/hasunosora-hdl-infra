@@ -1,22 +1,92 @@
-CAPI=2:
-# Copyright 2025-2026 Hasunosora IC Design Club
+CAPI=2: # Copyright 2025-2026 Hasunosora IC Design Club
+
 # Solderpad Hardware License, Version 2.1, see LICENSE.SHL-2.1 for details.
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
-name: hasunosora:arith:multi_in_uminimize:1.0
+name: hasunosora:arith:multi_in_uminimize:1.1
 description: Get the value and index of minimum (unsigned) item from multiple inputs
 
 filesets:
   rtl:
     depend:
-      - ">=hasunosora:infra:include:0.1a0"
-      - ">=hasunosora:infra:typedefs_pkg:0.1a0"
-      - ">=hasunosora:arith:dual_in_uminimize:0.1a0"
+    - ">=hasunosora:infra:include:0.1a0"
+    - ">=hasunosora:infra:typedefs_pkg:0.1a0"
+    - ">=hasunosora:arith:dual_in_uminimize:0.1a0"
     files:
-      - rtl/hs_arith_multi_in_uminimize.sv
+    - rtl/hs_arith_multi_in_uminimize.sv
     file_type: systemVerilogSource
 
-targets:
-  default:
-    filesets:
-      - rtl
+  tb_cocotb:
+    files:
+    - tb/hs_arith_multi_in_uminimize_tb_wrap.sv
+    file_type: systemVerilogSource
 
+parameters:
+  DATA_WIDTH:
+    datatype: int
+    default: 16
+    description: Bit width per data lane
+    paramtype: vlogparam
+  INPUT_NUM:
+    datatype: int
+    default: 4
+    description: Number of input lanes
+    paramtype: vlogparam
+  ENABLE_AUX_PATH:
+    datatype: int
+    default: 1
+    description: 0 to disable auxiliary mux path, 1 to enable
+    paramtype: vlogparam
+  AUX_WIDTH:
+    datatype: int
+    default: 16
+    description: Auxiliary payload bit width
+    paramtype: vlogparam
+  AUX_IS_STRUCT:
+    datatype: int
+    default: 0
+    description: 0 for packed vector AUX_DATA_TYPE, 1 for packed struct AUX_DATA_TYPE
+    paramtype: vlogparam
+
+targets:
+  default: &default
+    filesets:
+    - rtl
+
+  lint:
+    <<: *default
+    description: Static RTL lint via Verilator
+    flow: lint
+    flow_options:
+      tool: verilator
+      verilator_options:
+      - -Wall
+      - -Wno-PINCONNECTEMPTY
+    toplevel: hs_arith_multi_in_uminimize
+
+  sim:
+    <<: *default
+    description: Multi-simulator Cocotb verification
+    filesets_append:
+    - tb_cocotb
+    flow: sim
+    flow_options:
+      tool: verilator
+      cocotb_module: cocotb_hs_arith_multi_in_uminimize
+      verilator_options:
+      - --timing
+      - -Wall
+      - -Wno-PINCONNECTEMPTY
+      xrun_options:
+      - -timescale
+      - 1ns/1ps
+      vlogan_options:
+      - -timescale=1ns/1ps
+      vcs_options:
+      - -timescale=1ns/1ps
+    parameters:
+    - DATA_WIDTH
+    - INPUT_NUM
+    - ENABLE_AUX_PATH
+    - AUX_WIDTH
+    - AUX_IS_STRUCT
+    toplevel: hs_arith_multi_in_uminimize_tb_wrap

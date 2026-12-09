@@ -1,20 +1,74 @@
-CAPI=2:
-# Copyright 2025-2026 Hasunosora IC Design Club
+CAPI=2: # Copyright 2025-2026 Hasunosora IC Design Club
+
 # Solderpad Hardware License, Version 2.1, see LICENSE.SHL-2.1 for details.
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 name: hasunosora:unit:dff:0.1a0
-description: Paramaterized D-flip flop register (DFF)
+description: Parameterized D-flip flop register (DFF)
 
 filesets:
   rtl:
     depend:
-      - ">=hasunosora:infra:include:0.1a0"
+    - ">=hasunosora:infra:include:0.1a0"
     files:
-      - rtl/hs_unit_dff.sv
+    - rtl/hs_unit_dff.sv
     file_type: systemVerilogSource
 
-targets:
-  default:
-    filesets:
-      - rtl
+  tb_cocotb:
+    depend:
+    - ">=hasunosora:tb:param_pkg:1.0"
+    files:
+    - tb/hs_unit_dff_tb_wrap.sv
+    file_type: systemVerilogSource
 
+parameters:
+  DATA_WIDTH:
+    datatype: int
+    default: 8
+    description: Packed vector width for DATA_TYPE
+    paramtype: vlogparam
+  RESET_VAL:
+    datatype: str
+    default: "h0"
+    description: Hex string with 'h' prefix (e.g. h0, hA5A5) cast to DATA_WIDTH bits
+    paramtype: vlogparam
+
+targets:
+  default: &default
+    filesets:
+    - rtl
+
+  lint:
+    <<: *default
+    description: Static RTL lint via Verilator
+    flow: lint
+    flow_options:
+      tool: verilator
+      verilator_options:
+      - -Wall
+      - -Wno-PINCONNECTEMPTY
+    toplevel: hs_unit_dff
+
+  sim:
+    <<: *default
+    description: Multi-simulator Cocotb verification
+    filesets_append:
+    - tb_cocotb
+    flow: sim
+    flow_options:
+      tool: verilator
+      cocotb_module: cocotb_hs_unit_dff
+      verilator_options:
+      - --timing
+      - -Wall
+      - -Wno-PINCONNECTEMPTY
+      xrun_options:
+      - -timescale
+      - 1ns/1ps
+      vlogan_options:
+      - -timescale=1ns/1ps
+      vcs_options:
+      - -timescale=1ns/1ps
+    parameters:
+    - DATA_WIDTH
+    - RESET_VAL
+    toplevel: hs_unit_dff_tb_wrap

@@ -1,0 +1,30 @@
+#+FHDR--------------------------------------------------------------------
+# Copyright 2025-2026 Hasunosora IC Design Club
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+# http://www.apache.org/licenses/LICENSE-2.0
+#-------------------------------------------------------------------------
+# FILE NAME: unit/sedge_det/tb/cases.yaml
+# AUTHOR:    Onodera Tsusaki
+# EMAIL:     apertureelectronic@outlook.com
+#-------------------------------------------------------------------------
+# RELEASE VERSION: 1.0
+# VERSION DESCRIPTION: First Edition
+#-------------------------------------------------------------------------
+# RELEASES:
+# VERSION    AUTHOR        RELEASE DATE  DESCRIPTION
+# 1.0        O. Tsusaki    2026/12/08    First Edition
+#-------------------------------------------------------------------------
+# PURPOSE: Declarative simulation parameter matrix for hs_unit_sedge_det
+#
+#-FHDR--------------------------------------------------------------------
+
+core: hasunosora:unit:sedge_det
+
+# EDGE_MODE encoding: 0 = posedge, 1 = negedge, 2 = both
+matrix:
+  EDGE_MODE: [0, 1, 2]
+  RESET_VAL: [0, 1]

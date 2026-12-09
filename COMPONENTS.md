@@ -11,11 +11,11 @@ This document lists all available components in `hasunosora-hdl-infra`.
 
 | Component | Core Name | Latest Version | Description | RTL | Testbench | Doc |
 | --- | --- | --- | --- | :---: | :---: | :---: |
-| `hs_arith_binary_gray_cvt` | `hasunosora:arith:binary_gray_cvt` | `0.1a0` | Combinational binary-Gray converter (forward/reverse) | O | - | - |
-| `hs_arith_dual_in_uminimize` | `hasunosora:arith:dual_in_uminimize` | `0.1a0` | Get the value and index of the minimum (unsigned) item from 2 inputs | O | - | - |
-| `hs_arith_multi_in_uadder` | `hasunosora:arith:multi_in_uadder` | `1.0` | Multiple-input unsigned adder | O | - | - |
-| `hs_arith_multi_in_uadder_pipe` | `hasunosora:arith:multi_in_uadder_pipe` | `1.0` | Pipelined multiple-input unsigned adder | O | - | - |
-| `hs_arith_multi_in_uminimize` | `hasunosora:arith:multi_in_uminimize` | `1.0` | Get the value and index of the minimum (unsigned) item from multiple inputs | O | - | - |
+| `hs_arith_binary_gray_cvt` | `hasunosora:arith:binary_gray_cvt` | `1.1` | Combinational binary-Gray converter (forward/reverse) | O | Cocotb | - |
+| `hs_arith_dual_in_uminimize` | `hasunosora:arith:dual_in_uminimize` | `1.1` | Get the value and index of the minimum (unsigned) item from 2 inputs | O | Cocotb | - |
+| `hs_arith_multi_in_uadder` | `hasunosora:arith:multi_in_uadder` | `1.1` | Multiple-input unsigned adder | O | Cocotb | - |
+| `hs_arith_multi_in_uadder_pipe` | `hasunosora:arith:multi_in_uadder_pipe` | `1.1` | Pipelined multiple-input unsigned adder | O | Cocotb | - |
+| `hs_arith_multi_in_uminimize` | `hasunosora:arith:multi_in_uminimize` | `1.1` | Get the value and index of the minimum (unsigned) item from multiple inputs | O | Cocotb | - |
 
 ## CDC
 
@@ -60,7 +60,7 @@ This document lists all available components in `hasunosora-hdl-infra`.
 
 | Component | Core Name | Latest Version | Description | RTL | Testbench | Doc |
 | --- | --- | --- | --- | :---: | :---: | :---: |
-| `hs_math_basic_pkg` | `hasunosora:math:basic_pkg` | `1.0` | Basic math functions package | - | - | - |
+| `hs_math_basic_pkg` | `hasunosora:math:basic_pkg` | `1.1` | Basic math functions package | - | - | - |
 
 ## Memory
 
@@ -77,13 +77,13 @@ This document lists all available components in `hasunosora-hdl-infra`.
 
 | Component | Core Name | Latest Version | Description | RTL | Testbench | Doc |
 | --- | --- | --- | --- | :---: | :---: | :---: |
-| `hs_unit_dff` | `hasunosora:unit:dff` | `0.1a0` | Parameterized D flip-flop (DFF) | O | - | - |
-| `hs_unit_dff_ce` | `hasunosora:unit:dff_ce` | `0.1a0` | Parameterized D flip-flop (DFF) with clock enable | O | - | - |
-| `hs_unit_dff_ce_sclr` | `hasunosora:unit:dff_ce_sclr` | `0.1a0` | Parameterized D flip-flop (DFF) with clock enable and synchronous clear | O | - | - |
-| `hs_unit_dff_noreset` | `hasunosora:unit:dff_noreset` | `0.1a0` | Parameterized D flip-flop (DFF) without reset | O | - | - |
-| `hs_unit_dff_noreset_ce` | `hasunosora:unit:dff_noreset_ce` | `0.1a0` | Parameterized D flip-flop (DFF) without reset, with clock enable | O | - | - |
-| `hs_unit_sedge_det` | `hasunosora:unit:sedge_det` | `1.0` | Synchronized edge detector | O | - | - |
-| `hs_unit_sync_areset` | `hasunosora:unit:sync_areset` | `1.0` | Synchronized asynchronous reset (asynchronous assert, synchronous release) | O | - | - |
+| `hs_unit_dff` | `hasunosora:unit:dff` | `0.1a0` | Parameterized D flip-flop (DFF) | O | Cocotb | - |
+| `hs_unit_dff_ce` | `hasunosora:unit:dff_ce` | `0.1a0` | Parameterized D flip-flop (DFF) with clock enable | O | Cocotb | - |
+| `hs_unit_dff_ce_sclr` | `hasunosora:unit:dff_ce_sclr` | `0.1a0` | Parameterized D flip-flop (DFF) with clock enable and synchronous clear | O | Cocotb | - |
+| `hs_unit_dff_noreset` | `hasunosora:unit:dff_noreset` | `0.1a0` | Parameterized D flip-flop (DFF) without reset | O | Cocotb | - |
+| `hs_unit_dff_noreset_ce` | `hasunosora:unit:dff_noreset_ce` | `0.1a0` | Parameterized D flip-flop (DFF) without reset, with clock enable | O | Cocotb | - |
+| `hs_unit_sedge_det` | `hasunosora:unit:sedge_det` | `1.1` | Synchronized edge detector | O | Cocotb | - |
+| `hs_unit_sync_areset` | `hasunosora:unit:sync_areset` | `1.0` | Synchronized asynchronous reset (asynchronous assert, synchronous release) | O | Cocotb | - |
 
 ## Infrastructure
 

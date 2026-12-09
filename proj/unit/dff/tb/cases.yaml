@@ -1,0 +1,35 @@
+#+FHDR--------------------------------------------------------------------
+# Copyright 2025-2026 Hasunosora IC Design Club
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+# http://www.apache.org/licenses/LICENSE-2.0
+#-------------------------------------------------------------------------
+# FILE NAME: unit/dff/tb/cases.yaml
+# AUTHOR:    Onodera Tsusaki
+# EMAIL:     apertureelectronic@outlook.com
+#-------------------------------------------------------------------------
+# RELEASE VERSION: 1.0
+# VERSION DESCRIPTION: First Edition
+#-------------------------------------------------------------------------
+# RELEASES:
+# VERSION    AUTHOR        RELEASE DATE  DESCRIPTION
+# 1.0        O. Tsusaki    2026/12/08    First Edition
+#-------------------------------------------------------------------------
+# PURPOSE: Declarative simulation parameter matrix for hs_unit_dff
+#
+#-FHDR--------------------------------------------------------------------
+
+core: hasunosora:unit:dff
+
+# RESET_VAL uses 'h' prefix hex strings cast to the lower DATA_WIDTH bits
+matrix:
+  DATA_WIDTH: [1, 32, 64, 128]
+  RESET_VAL:
+    - "h0"
+    - "hA5A55A5A_C3C33C3C_F0F00F0F_89ABCDEF"
+    - "hFFFFFFFF_FFFFFFFF_FFFFFFFF_FFFFFFFF"
+exclude:
+  - {DATA_WIDTH: 1, RESET_VAL: "hFFFFFFFF_FFFFFFFF_FFFFFFFF_FFFFFFFF"}

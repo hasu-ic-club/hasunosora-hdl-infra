@@ -1,0 +1,47 @@
+#+FHDR--------------------------------------------------------------------
+# Copyright 2025-2026 Hasunosora IC Design Club
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+# http://www.apache.org/licenses/LICENSE-2.0
+#-------------------------------------------------------------------------
+# FILE NAME: arith/multi_in_uadder_pipe/tb/cases.yaml
+# AUTHOR:    Onodera Tsusaki
+# EMAIL:     apertureelectronic@outlook.com
+#-------------------------------------------------------------------------
+# RELEASE VERSION: 1.0
+# VERSION DESCRIPTION: First Edition
+#-------------------------------------------------------------------------
+# RELEASES:
+# VERSION    AUTHOR        RELEASE DATE  DESCRIPTION
+# 1.0        O. Tsusaki    2026/12/09    First Edition
+#-------------------------------------------------------------------------
+# PURPOSE: Declarative simulation parameter matrix for hs_arith_multi_in_uadder_pipe
+#
+#-FHDR--------------------------------------------------------------------
+
+core: hasunosora:arith:multi_in_uadder_pipe
+
+# Orthogonal sweep covering power-of-2 / non-power-of-2 INPUT_NUM,
+# single-stage (no ce_chain) and multi-stage (ce_chain) pipelines
+matrix:
+  INPUT_NUM: [3, 8]
+  PIPE_INSERT_INTERVAL: [1, 2]
+  EN_INPUT_REG: [0, 1]
+
+# Targeted cases for zero-latency combinational mode and 32-bit wide pipeline
+cases:
+  - id: comb_zero_latency
+    params:
+      DATA_WIDTH: 16
+      INPUT_NUM: 4
+      PIPE_INSERT_INTERVAL: 4
+      EN_INPUT_REG: 0
+  - id: wide32_pipe
+    params:
+      DATA_WIDTH: 32
+      INPUT_NUM: 5
+      PIPE_INSERT_INTERVAL: 1
+      EN_INPUT_REG: 1

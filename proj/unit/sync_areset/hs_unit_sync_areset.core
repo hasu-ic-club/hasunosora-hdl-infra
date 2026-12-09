@@ -1,5 +1,5 @@
-CAPI=2:
-# Copyright 2025-2026 Hasunosora IC Design Club
+CAPI=2: # Copyright 2025-2026 Hasunosora IC Design Club
+
 # Solderpad Hardware License, Version 2.1, see LICENSE.SHL-2.1 for details.
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 name: hasunosora:unit:sync_areset:1.0
@@ -8,23 +8,53 @@ description: Synchronized Asynchronous Reset (Asynchronous Reset w/ Synchronized
 filesets:
   rtl:
     depend:
-      - ">=hasunosora:infra:include:0.1a0"
+    - ">=hasunosora:infra:include:0.1a0"
     files:
-      - rtl/hs_unit_sync_areset.sv
+    - rtl/hs_unit_sync_areset.sv
     file_type: systemVerilogSource
   xdc:
     files:
-      - constraint/xilinx/hs_unit_sync_areset.xdc
+    - constraint/xilinx/hs_unit_sync_areset.xdc
     file_type: xdc
   xtcl:
     files:
-      - script/xilinx/hs_unit_sync_areset_xilinx.tcl
+    - script/xilinx/hs_unit_sync_areset_xilinx.tcl
     file_type: tclSource
 
 targets:
   default: &default
     filesets:
-      - rtl
-      - "tool_vivado ? (xdc)"
-      - "tool_vivado ? (xtcl)"
+    - rtl
+    - "tool_vivado ? (xdc)"
+    - "tool_vivado ? (xtcl)"
 
+  lint:
+    <<: *default
+    description: Static RTL lint via Verilator
+    flow: lint
+    flow_options:
+      tool: verilator
+      verilator_options:
+      - -Wall
+      - -Wno-PINCONNECTEMPTY
+    toplevel: hs_unit_sync_areset
+
+  sim:
+    <<: *default
+    description: Multi-simulator Cocotb verification
+    flow: sim
+    flow_options:
+      tool: verilator
+      cocotb_module: cocotb_hs_unit_sync_areset
+      verilator_options:
+      - --timing
+      - -Wall
+      - -Wno-PINCONNECTEMPTY
+      xrun_options:
+      - -timescale
+      - 1ns/1ps
+      vlogan_options:
+      - -timescale=1ns/1ps
+      vcs_options:
+      - -timescale=1ns/1ps
+    toplevel: hs_unit_sync_areset

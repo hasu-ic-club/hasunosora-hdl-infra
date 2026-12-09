@@ -2,7 +2,7 @@ CAPI=2:
 # Copyright 2025-2026 Hasunosora IC Design Club
 # Solderpad Hardware License, Version 2.1, see LICENSE.SHL-2.1 for details.
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
-name: hasunosora:math:basic_pkg:1.0
+name: hasunosora:math:basic_pkg:1.1
 description: Basic math functions package
 
 filesets:
@@ -14,6 +14,17 @@ filesets:
     file_type: systemVerilogSource
 
 targets:
-  default:
+  default: &default
     filesets:
       - pkg
+
+  lint:
+    <<: *default
+    description: Static package lint via Verilator
+    flow: lint
+    flow_options:
+      tool: verilator
+      verilator_options:
+        - -Wall
+        - -Wno-PINCONNECTEMPTY
+
