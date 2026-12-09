@@ -1,0 +1,144 @@
+name: CI-lint-sim-verilator
+
+on:
+  push:
+    branches: [main]
+  pull_request: 
+    branches: [main]
+  workflow_dispatch: 
+    inputs:
+      profile:
+        description: "Simulation stimulus profile (test/sim_config.yaml)"
+        type: choice
+        default: true
+        options:
+          - quick
+          - default
+          - long
+          
+concurrency: 
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTEST_ADDOPTS: "-ra -v"
+
+jobs:
+  lint:
+    name: Static Lint (Verible + Slang)
+    runs-on: ubuntu-24.04
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Set up uv & Python
+      uses: astral-sh/setup-uv@v5
+      with:
+        enable-cache: true
+        python-version: "3.12"
+
+    - name: Install Python dependencies
+      run: uv sync --frozen
+
+    - name: Install Verilator, Verible and Slang
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        mkdir -p "$HOME/.local/eda" "$HOME/.local/bin"
+        
+        # 1. Verilator >= 5.036
+        gh release download -R YosysHQ/oss-cad-suite-build \
+          -p "oss-cad-suite-linux-x64-*.tgz" -D /tmp
+        tar -xzf /tmp/oss-cad-suite-linux-x64-*.tgz -C "$HOME/.local/eda"
+        echo "$HOME/.local/eda/oss-cad-suite/bin" >> "$GITHUB_PATH"
+
+        # 2. Verible (verible-verilog-lint)
+        gh release download -R chipsalliance/verible \
+          -p "*linux-static-x86_64.tar.gz" -D /tmp
+        mkdir -p "$HOME/.local/eda/verible"
+        tar -xzf /tmp/*linux-static-x86_64.tar.gz -C "$HOME/.local/eda/verible" --strip-components=1
+        echo "$HOME/.local/eda/verible/bin" >> "$GITHUB_PATH"
+
+        # 3. Slang
+        gh release download -R MikePopoloski/slang \
+          -p "slang-linux-x86_64.tar.gz" -D /tmp
+        mkdir -p "$HOME/.local/eda/slang"
+        tar -xzf /tmp/slang-linux-x86_64.tar.gz -C "$HOME/.local/eda/slang"
+        find "$HOME/.local/eda/slang" -type f -name slang -exec ln -sf {} "$HOME/.local/bin/slang" \;
+        echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+        
+    - name: Verify EDA tool versions
+      run: |
+          verilator --version
+          verible-verilog-lint --version
+          slang --version
+
+    - name: Run static lint suite
+      run: |
+        uv run pytest -m lint \
+          --lint-tools=slang,verilator,verible \
+          --junitxml=junit-lint.xml
+    
+    - name: Upload lint report
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: lint-report
+        path: junit-lint.xml
+        
+  sim:
+    name: Cocotb Simulation (Verilator)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+  
+      - name: Install C++ build toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential ccache
+  
+      - name: Set up uv & Python
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          python-version: "3.12"
+  
+      - name: Install Python dependencies
+        run: uv sync --frozen
+  
+      - name: Install Verilator >= 5.036 (via OSS CAD Suite)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$HOME/.local/eda"
+          gh release download -R YosysHQ/oss-cad-suite-build \
+            -p "oss-cad-suite-linux-x64-*.tgz" -D /tmp
+          tar -xzf /tmp/oss-cad-suite-linux-x64-*.tgz -C "$HOME/.local/eda"
+          echo "$HOME/.local/eda/oss-cad-suite/bin" >> "$GITHUB_PATH"
+  
+      - name: Cache ccache for Verilator C++ builds
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ccache
+          key: ccache-${{ runner.os }}-${{ hashFiles('proj/**/*.sv', 'proj/**/*.core') }}
+          restore-keys: |
+            ccache-${{ runner.os }}-
+  
+      - name: Run Cocotb simulation suite
+        run: |
+          PROFILE="${{ inputs.profile || 'default' }}"
+          uv run pytest -m sim \
+            --tool=verilator \
+            --profile="$PROFILE" \
+            --junitxml=junit-sim.xml
+  
+      - name: Upload build logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sim-failure-logs
+          path: |
+            junit-sim.xml
+            build/pytest/
+          retention-days: 7
