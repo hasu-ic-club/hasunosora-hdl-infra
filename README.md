@@ -160,7 +160,7 @@ uv run pytest
 
 ## Verification & Testing
 
-The repository includes a Pytest-driven verification and static lint suite (`test/`) built on **FuseSoC + Edalize Flow API + Cocotb 2.0**, supporting both open-source tools (**Verilator**, **Slang**, **Verible**) and commercial toolchain (**Cadence Xcelium**, **Synopsys VCS**).
+The repository uses a Pytest-driven verification and static lint suite powered by [`hasunosora-hdl-test-tools`](https://github.com/hasu-ic-club/hasunosora-hdl-test-tools).
 
 ### 1. Environment Setup
 
@@ -192,8 +192,8 @@ uv run pytest -m lint --lint-tools=slang,verilator
 uv run pytest -m sim
 
 # Filter by category, module, or parameter substring
-uv run pytest test/test_sim.py -k "arith"
-uv run pytest test/test_sim.py -k "unit/dff and 128"
+uv run pytest -m sim -k "arith"
+uv run pytest -m sim -k "unit/dff and 128"
 
 # Switch simulator backend to Cadence Xcelium or Synopsys VCS
 uv run pytest -m sim --tool=xcelium
@@ -208,17 +208,17 @@ uv run pytest -m sim --seed=random --sim-opt async_reset_prob=0.2
 
 # Dump waveforms (auto-selects format per simulator, saved under build/pytest/)
 #   verilator -> dump.vcd   | xcelium -> ida.db (fallback: waves.shm) | vcs -> waves.fsdb (fallback: waves.vpd)
-uv run pytest test/test_sim.py -k "unit/sedge_det" --waves
-uv run pytest test/test_sim.py -k "arith/multi_in_uadder_pipe" --tool=xcelium --waves
-uv run pytest test/test_sim.py -k "arith/multi_in_uadder_pipe" --tool=vcs --waves
+uv run pytest -m sim -k "unit/sedge_det" --waves
+uv run pytest -m sim -k "arith/multi_in_uadder_pipe" --tool=xcelium --waves
+uv run pytest -m sim -k "arith/multi_in_uadder_pipe" --tool=vcs --waves
 
 # Explicitly select a waveform format (automatically implies --waves)
-uv run pytest test/test_sim.py -k "unit/sedge_det" --wave-format=fst
-uv run pytest test/test_sim.py -k "unit/sedge_det" --tool=xcelium --wave-format=shm
-uv run pytest test/test_sim.py -k "unit/sedge_det" --tool=vcs --wave-format=vpd
+uv run pytest -m sim -k "unit/sedge_det" --wave-format=fst
+uv run pytest -m sim -k "unit/sedge_det" --tool=xcelium --wave-format=shm
+uv run pytest -m sim -k "unit/sedge_det" --tool=vcs --wave-format=vpd
 
 # Run a custom declarative parameter manifest
-uv run pytest test/test_sim.py --cases proj/unit/dff/tb/cases.yaml
+uv run pytest -m sim --cases proj/unit/dff/tb/cases.yaml
 ```
 
 #### Pytest CLI Options
@@ -232,7 +232,7 @@ uv run pytest test/test_sim.py --cases proj/unit/dff/tb/cases.yaml
 | `--sim-opt KEY=VALUE` | *(none)* | Repeatable simulation config override (e.g. `async_reset_prob=0.2`) |
 | `--waves` | `false` | Enable waveform dumping (`vcd` for Verilator, `ida`/`shm` for Xcelium, `fsdb`/`vpd` for VCS) |
 | `--wave-format` | `auto` | Explicit format override (`vcd`, `fst`, `ida`, `shm`, `fsdb`, `vpd`); implies `--waves` |
-| `--lint-tools` | `slang,verilator,verible` | Comma-separated linters enabled for `test/test_lint.py` |
+| `--lint-tools` | `slang,verilator,verible` | Comma-separated linters enabled for `-m lint` |
 | `--sim-config` | `test/sim_config.yaml` | Path to global simulation configuration YAML |
 | `--cases` | *(auto-discovered)* | Comma-separated path(s) to custom `cases.yaml` manifest(s) |
 
@@ -245,12 +245,12 @@ Every Cocotb-enabled core also exposes `lint` and `sim` targets directly through
 uv run fusesoc --cores-root=proj run --target=lint hasunosora:arith:multi_in_uadder_pipe
 
 # Standalone Cocotb simulation with Verilator (override parameters directly)
-PYTHONPATH=proj/arith/multi_in_uadder_pipe/tb:test \
+PYTHONPATH=proj/arith/multi_in_uadder_pipe/tb \
   uv run fusesoc --cores-root=proj run --target=sim hasunosora:arith:multi_in_uadder_pipe \
   --tool=verilator --DATA_WIDTH=32 --INPUT_NUM=5 --PIPE_INSERT_INTERVAL=2 --EN_INPUT_REG=1
 
 # Standalone Cocotb simulation with Cadence Xcelium
-PYTHONPATH=proj/unit/dff/tb:test \
+PYTHONPATH=proj/unit/dff/tb \
   uv run fusesoc --cores-root=proj run --target=sim hasunosora:unit:dff \
   --tool=xcelium --DATA_WIDTH=64 --RESET_VAL=hA5A55A5A_12345678
 ```
@@ -261,7 +261,7 @@ Components with legacy UVM testbenches (`hs_fifo_sfifo` and `hs_fifo_afifo`, tar
 fusesoc --cores-root=proj run --target=sim hasunosora:fifo:sfifo
 ```
 
-For details on the verification framework layout, `cases.yaml` schema, `.core` target templates, and cross-simulator Cocotb conventions, see **[test/README.md](test/README.md)**.
+For details on adding verification for a component (`cases.yaml` schema, `.core` target templates, and cross-simulator Cocotb conventions), see **[test/README.md](test/README.md)**.
 
 ---
 
@@ -281,7 +281,7 @@ hasunosora-hdl-infra/
 │   ├── tb/                   # Shared simulation-only testbench helper packages
 │   ├── unit/                 # Basic building blocks (DFF variants, edge detector, reset sync)
 │   └── verify/               # Verification utility packages (lambda & functional helpers)
-├── test/                     # Pytest verification & static lint framework (hs_test)
+├── test/                     # Pytest entry point (test_ip.py) & stimulus config (sim_config.yaml)
 ├── COMPONENTS.md             # Full component catalog (versions, RTL/TB status)
 ├── LICENSE                   # Apache License, Version 2.0
 ├── LICENSE.SHL-2.1           # Solderpad Hardware License, Version 2.1

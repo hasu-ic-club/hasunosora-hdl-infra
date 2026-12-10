@@ -1,45 +1,19 @@
-# Verification & Lint Framework (`test/`)
+# Component Verification Guide (`test/`)
 
-This directory contains the Pytest-based static lint and Cocotb simulation framework (`hs_test`) for **`hasunosora-hdl-infra`**.
+Verification and static lint in **`hasunosora-hdl-infra`** are powered by [`hasunosora-hdl-test-tools`](https://github.com/hasu-ic-club/hasunosora-hdl-test-tools) (`hs_test`).
 
-For environment setup and test execution commands, see the root **[README.md](../README.md#verification--testing)**. This document describes the framework layout, how to add verification for a component, and how to extend simulator support.
+This directory only holds repository-level entry and configuration files:
 
----
+- [`test_ip.py`](test_ip.py) — Pytest entry point importing `pytest_generate_tests`, `test_core_lint`, and `test_sim` from `hs_test.suites` (auto-discovers `flow: lint` targets and `cases.yaml` manifests under `proj/`).
+- [`sim_config.yaml`](sim_config.yaml) — Global stimulus defaults and named regression profiles (`default`, `quick`, `long`).
 
-## Architecture & Layout
-
-```text
-test/
-├── hs_test/                  # Shared Python verification package
-│   ├── __init__.py           # Canonical REPO_ROOT and CORES_ROOT paths
-│   ├── case_loader.py        # Declarative cases.yaml discovery
-│   ├── cocotb_utils.py       # Event-driven Cocotb helpers (clock, reset, settle, bit patterns)
-│   ├── fusesoc_runner.py     # Multi-simulator FuseSoC runner, waveform scripts, tool wrappers
-│   ├── lint_runner.py        # Multi-tool static linter runner
-│   ├── pytest_plugin.py      # Pytest CLI options, session config stash, report header
-│   └── sim_config.py         # Global sim_config.yaml loader
-├── wave_scripts/             # Shared external waveform Tcl/UCLI scripts
-│   ├── xrun_ida.tcl          # Cadence Indago (ida.db)
-│   ├── xrun_shm.tcl          # Cadence SimVision (waves.shm)
-│   ├── vcs_fsdb.tcl          # Synopsys Verdi (waves.fsdb)
-│   └── vcs_vpd.tcl           # Synopsys DVE (waves.vpd)
-├── sim_config.yaml           # Global stimulus defaults & named profiles (default, quick, long)
-├── test_lint.py              # Auto-discovers all cores declaring a `flow: lint` target
-└── test_sim.py               # Auto-discovers all `cases.yaml` manifests under proj/
-```
-
-### Automatic Discovery
-
-Lint targets and simulation cases are discovered automatically from project metadata:
-
-- **Static Lint (`test_lint.py`)**: Queries FuseSoC `CoreManager` and runs **Slang**, **Verilator** (`-Wall -Wno-PINCONNECTEMPTY`), and **Verible** (using [`.rules.verible_lint`](../.rules.verible_lint)) on every core under `proj/` whose `.core` defines a `lint` target with `flow: lint`.
-- **Functional Simulation (`test_sim.py`)**: Recursively scans `proj/` for `cases.yaml` manifests and expands each one into parametrized Pytest cases.
+For environment setup and Pytest CLI options, see the root **[README.md](../README.md#verification--testing)**. For runner internals, waveform scripts, or extending simulator support, refer to [`hasunosora-hdl-test-tools`](https://github.com/hasu-ic-club/hasunosora-hdl-test-tools).
 
 ---
 
 ## Adding Verification for a Component
 
-Every component lives under `proj/<library>/<name>/`. To enroll a core into static lint and multi-simulator Cocotb simulation, add four pieces:
+Every component lives under `proj/<library>/<name>/`. To enroll a core into static lint (Slang, Verilator, Verible using [`.rules.verible_lint`](../.rules.verible_lint)) and multi-simulator Cocotb simulation, add four pieces:
 
 ### 1. Create the Simulation Wrapper (`tb/hs_<lib>_<name>_tb_wrap.sv`)
 
@@ -73,7 +47,7 @@ async def test_randomized_stream(duv) -> None:
 
 ### 3. Declare the Parameter Matrix (`tb/cases.yaml`)
 
-`case_loader.py` supports orthogonal `matrix:` expansion (Cartesian product), `exclude:` filters, explicit `cases:` entries, and parameterless defaults:
+`hs_test` supports orthogonal `matrix:` expansion (Cartesian product), `exclude:` filters, explicit `cases:` entries, and parameterless defaults:
 
 ```yaml
 core: hasunosora:<library>:<name>
@@ -170,19 +144,7 @@ Testbenches target **Verilator**, **Cadence Xcelium**, and **Synopsys VCS**. The
 | **Randomization** | Derive RNGs via `cfg.make_rng("<unique_tag>")` and log `seed`/`cycles` at test start. | Makes randomized runs reproducible across invocations and Python processes (`blake2b`-derived seeds). |
 | **4-state X/Z checks** | Use `read_uint(sig)` (asserts `is_resolvable`). | Surfaces uninitialized registers and X-propagation bugs on Xcelium/VCS that 2-state Verilator masks. |
 | **Timescale & waveforms** | Configure timescale in `.core` files and drive waveforms externally via `--waves`. | Keeps RTL and wrappers free of simulator-specific directives (`timescale`, `$fsdbDump*`, `$shm_*`). |
-| **Coding & header style** | Include standard `+FHDR` headers (`Apache-2.0` for Python/YAML/Tcl, `Apache-2.0 WITH SHL-2.1` for SV), PEP 8 (`<= 100` cols), POSIX EOF newline, and name the instance `DUV` / `duv`. | Matches repository lint and formatting conventions. |
-
----
-
-## Extending Waveforms or Simulators
-
-Waveform capture is kept external to RTL/TB sources via [`fusesoc_runner.py`](hs_test/fusesoc_runner.py) and [`wave_scripts/`](wave_scripts/):
-
-- **Flag injection**: Compile/elaboration flags (e.g., Verilator `--trace`/`--trace-fst`, VCS `-kdb -debug_access+all -fsdb`, Xcelium `-linedebug -lwdgen`) are appended through per-tool wrappers under `build/pytest/.tool_wrappers/`, preserving `.core` `flow_options`.
-- **Adding a new waveform format or simulator**:
-  1. Add the external Tcl/UCLI script under `test/wave_scripts/` (when required by the simulator).
-  2. Register the tool's supported formats in `SUPPORTED_WAVE_FORMATS` and `resolve_wave_format()` in [`fusesoc_runner.py`](hs_test/fusesoc_runner.py).
-  3. Wire its compile/run options in `_build_env()` and `run_fusesoc_sim()`, and verify artifact output under `build/pytest/<run_tag>/`.
+| **Coding & header style** | Include standard `+FHDR` headers (`Apache-2.0` for Python/YAML, `Apache-2.0 WITH SHL-2.1` for SV), PEP 8 (`<= 100` cols), POSIX EOF newline, and name the instance `DUV` / `duv`. | Matches repository lint and formatting conventions. |
 
 ---
 
@@ -195,8 +157,7 @@ Run lint and simulation checks for modified components before opening a Pull Req
 uv run pytest -m lint
 
 # Simulation for your module
-uv run pytest test/test_sim.py -k "<library>/<name>"
-uv run pytest test/test_sim.py -k "<library>/<name>" --tool=xcelium --profile=quick
-uv run pytest test/test_sim.py -k "<library>/<name>" --tool=vcs --profile=quick
+uv run pytest -m sim -k "<library>/<name>"
+uv run pytest -m sim -k "<library>/<name>" --tool=xcelium --profile=quick
+uv run pytest -m sim -k "<library>/<name>" --tool=vcs --profile=quick
 ```
-

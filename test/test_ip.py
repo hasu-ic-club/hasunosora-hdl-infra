@@ -7,7 +7,7 @@
 # You may obtain a copy of the License at
 # http://www.apache.org/licenses/LICENSE-2.0
 #-------------------------------------------------------------------------
-# FILE NAME: test_lint.py
+# FILE NAME: test_ip.py
 # AUTHOR:    Onodera Tsusaki
 # EMAIL:     apertureelectronic@outlook.com
 #-------------------------------------------------------------------------
@@ -16,31 +16,10 @@
 #-------------------------------------------------------------------------
 # RELEASES:
 # VERSION    AUTHOR        RELEASE DATE  DESCRIPTION
-# 1.0        O. Tsusaki    2026/12/08    First Edition
+# 1.0        O. Tsusaki    2026/12/10    First Edition
 #-------------------------------------------------------------------------
-# PURPOSE: Static lint test suite for FuseSoC cores
+# PURPOSE: Test entry to use hasunosora-test-tools
 #
 #-FHDR--------------------------------------------------------------------
 
-from __future__ import annotations
-
-import pytest
-
-from hs_test.lint_runner import discover_lint_cores, lint_core
-
-# Auto-discover all FuseSoC cores that declare a `flow: lint` target
-LINT_CORES = discover_lint_cores()
-
-
-@pytest.mark.lint
-@pytest.mark.parametrize("core", LINT_CORES)
-@pytest.mark.parametrize("linter", ["slang", "verilator", "verible"])
-def test_core_lint(request: pytest.FixtureRequest, core: str, linter: str) -> None:
-    enabled = [
-        t.strip() for t in str(request.config.getoption("--lint-tools")).split(",") if t.strip()
-    ]
-    if linter not in enabled:
-        pytest.skip(f"{linter} disabled via --lint-tools")
-    skip_reason = lint_core(core, linter)
-    if skip_reason:
-        pytest.skip(skip_reason)
+from hs_test.suites import pytest_generate_tests, test_core_lint, test_sim
