@@ -60,7 +60,7 @@ This document lists all available components in `hasunosora-hdl-infra`.
 
 | Component | Core Name | Latest Version | Description | RTL | Testbench | Doc |
 | --- | --- | --- | --- | :---: | :---: | :---: |
-| `hs_math_basic_pkg` | `hasunosora:math:basic_pkg` | `1.1` | Basic math functions package | - | - | - |
+| `hs_math_basic_pkg` | `hasunosora:math:basic_pkg` | `1.2` | Basic math functions package | - | - | - |
 
 ## Memory
 

@@ -12,8 +12,8 @@
 // AUTHOR:    Onodera Tsusaki
 // EMAIL:     apertureelectronic@outlook.com
 //-------------------------------------------------------------------------
-// RELEASE VERSION: 1.1
-// VERSION DESCRIPTION: Stable Release Edition, lint fix
+// RELEASE VERSION: 1.2
+// VERSION DESCRIPTION: Stable Release Edition, synthesis compatibility fix
 //-------------------------------------------------------------------------
 // RELEASES:
 // VERSION    AUTHOR        RELEASE DATE  DESCRIPTION
@@ -24,6 +24,8 @@
 //                                          'gcd', 'lcm' function on some
 //                                          special input.
 // 1.1        O. Tsusaki    2026/12/9     Fix some lint problems.
+// 1.2        O. Tsusaki    2026/12/13    Rewrite gcd/lcm/ceil_to_nxt_pow2/hamming_dist 
+//                                        as synthesizable.
 //-------------------------------------------------------------------------
 // PURPOSE: Basic math functions package
 //
@@ -59,18 +61,45 @@ package hs_math_basic_pkg;
 
     // Get greatest common divisor (GCD)
     function automatic int gcd(int arg_x, int arg_y);
-        automatic int a = (arg_x < 0) ? -arg_x : arg_x;
-        automatic int b = (arg_y < 0) ? -arg_y : arg_y;
-        if (b == 0) return a;
-        else        return gcd(b, a % b);
+        automatic int unsigned arg_a = (arg_x < 0) ? unsigned'(-arg_x) : unsigned'(arg_x);
+        automatic int unsigned arg_b = (arg_y < 0) ? unsigned'(-arg_y) : unsigned'(arg_y);
+        automatic int unsigned shift = 32'd0;
+
+        for (int iter = 0; iter < 64; iter++) begin
+            if ((arg_a != 32'd0) && (arg_b != 32'd0)) begin
+                if (!arg_a[0] && !arg_b[0]) begin
+                    arg_a = arg_a >> 1;
+                    arg_b = arg_b >> 1;
+                    shift = shift + 32'd1;
+                end
+                else if (!arg_a[0]) begin
+                    arg_a = arg_a >> 1;
+                end
+                else if (!arg_b[0]) begin
+                    arg_b = arg_b >> 1;
+                end
+                else if (arg_a >= arg_b) begin
+                    arg_a = (arg_a - arg_b) >> 1;
+                end
+                else begin
+                    arg_b = (arg_b - arg_a) >> 1;
+                end
+            end
+        end
+
+        return int'((arg_a | arg_b) << shift);
     endfunction : gcd
 
     // Get least common multiple (LCM)
     function automatic int lcm(int arg_x, int arg_y);
         automatic longint a = (arg_x < 0) ? -longint'(arg_x) : longint'(arg_x);
         automatic longint b = (arg_y < 0) ? -longint'(arg_y) : longint'(arg_y);
+        automatic longint g;
+
         if (a == 0 || b == 0) return 0;
-        return int'((a / longint'(gcd(arg_x, arg_y))) * b);
+
+        g = longint'(unsigned'(gcd(arg_x, arg_y)));
+        return int'((a / g) * b);
     endfunction : lcm
 
     // Get ceil(dividend / divisor)
@@ -99,12 +128,17 @@ package hs_math_basic_pkg;
 
     // Return the minimum power of 2 number greater than value
     function automatic int ceil_to_nxt_pow2(int value);
-        automatic int bits = $clog2(value);
+        automatic int unsigned val;
 
         if (value <= 1) return 1;
-        if (is_pow2(value)) return value;
 
-        return (2 ** bits);
+        val = unsigned'(value - 1);
+        val = val | (val >> 1);
+        val = val | (val >> 2);
+        val = val | (val >> 4);
+        val = val | (val >> 8);
+        val = val | (val >> 16);
+        return int'(val + 32'd1);
     endfunction : ceil_to_nxt_pow2
 
     // Return the maximum value of arguments
@@ -121,7 +155,14 @@ package hs_math_basic_pkg;
 
     // Return the hamming distance of 2 number (<64-bit)
     function automatic int hamming_dist(longint unsigned arg_a, longint unsigned arg_b);
-        longint xor_result = arg_a ^ arg_b;
-        return $countones(xor_result);
+        automatic longint unsigned xor_result;
+        automatic int              count;
+
+        xor_result = arg_a ^ arg_b;
+        count      = 0;
+        for (int i = 0; i < 64; i = i + 1) begin
+            if (xor_result[i]) count = count + 1;
+        end
+        return count;
     endfunction : hamming_dist
 endpackage : hs_math_basic_pkg

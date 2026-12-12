@@ -1,22 +1,22 @@
-CAPI=2:
-# Copyright 2025-2026 Hasunosora IC Design Club
+CAPI=2: # Copyright 2025-2026 Hasunosora IC Design Club
+
 # Solderpad Hardware License, Version 2.1, see LICENSE.SHL-2.1 for details.
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
-name: hasunosora:math:basic_pkg:1.1
+name: hasunosora:math:basic_pkg:1.2
 description: Basic math functions package
 
 filesets:
   pkg:
     depend:
-      - ">=hasunosora:infra:include:0.1a0"
+    - ">=hasunosora:infra:include:0.1a0"
     files:
-      - pkg/hs_math_basic_pkg.sv
+    - pkg/hs_math_basic_pkg.sv
     file_type: systemVerilogSource
 
 targets:
   default: &default
     filesets:
-      - pkg
+    - pkg
 
   lint:
     <<: *default
@@ -25,6 +25,5 @@ targets:
     flow_options:
       tool: verilator
       verilator_options:
-        - -Wall
-        - -Wno-PINCONNECTEMPTY
-
+      - -Wall
+      - -Wno-PINCONNECTEMPTY
